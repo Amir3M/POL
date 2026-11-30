@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the signed APK's first launch and record the disconnected Android home."""
+"""Verify the signed APK's first launch and quick VPN modes, then record the home."""
 
 import argparse
 import re
@@ -12,6 +12,7 @@ PACKAGE = "com.polvpn.app.debug"
 ACTIVITY = f"{PACKAGE}/com.arman.firefoxvpn.MainActivity"
 UI_DUMP = "/data/local/tmp/amir-vpn-home.xml"
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+QUICK_MODES = {"All apps", "Selected apps", "Proxy"}
 
 
 def adb(*args, timeout=20, check=True):
@@ -54,29 +55,26 @@ def tap(node):
 def open_home():
     deadline = time.monotonic() + 100
     started = False
+    missing_modes = None
     while time.monotonic() < deadline:
         nodes = list(app_nodes(hierarchy()))
         screen = "\n".join(value for node in nodes for value in labels(node))
         if "AMiR VPN" in screen and (
             "Disconnected" in screen or "Tap to connect" in screen
         ):
-            return
+            if "share proxy" in screen.casefold():
+                raise RuntimeError("Android home still displays Share Proxy")
+            missing_modes = QUICK_MODES - set(screen.splitlines())
+            if not missing_modes:
+                return
         welcome = next((node for node in nodes if "Start" in labels(node)), None)
         if welcome is not None and not started:
             tap(welcome)
             started = True
         time.sleep(1)
+    if missing_modes:
+        raise RuntimeError(f"Android home did not display quick modes: {sorted(missing_modes)}")
     raise RuntimeError("Android did not display the disconnected AMiR VPN home")
-
-
-def find_control(label):
-    deadline = time.monotonic() + 25
-    while time.monotonic() < deadline:
-        for node in app_nodes(hierarchy()):
-            if any(label in value.splitlines() for value in labels(node)):
-                return node
-        time.sleep(1)
-    raise RuntimeError(f"Android did not display {label!r}")
 
 
 def capture(path):
@@ -99,10 +97,7 @@ def main():
         adb("shell", "am", "start", "-W", "-n", ACTIVITY, timeout=45)
         open_home()
         capture(args.out / "android-home.png")
-        tap(find_control("Share Proxy"))
-        find_control("Enable Share Proxy?")
-        capture(args.out / "android-share-proxy-confirmation.png")
-        print("Verified the installed release APK and captured both Android screens.")
+        print("Verified the installed release APK and captured its Android home.")
     except Exception:
         capture(args.out / "android-launch-failure.png")
         log = adb("logcat", "-d", "-t", "300", check=False)

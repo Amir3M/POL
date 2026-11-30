@@ -1,6 +1,6 @@
 # AMiR VPN
 
-AMiR VPN brings a new visual identity to the public source of [Arman VPN](https://github.com/armanlife/arman-vpn-client). AMiR VPN 1.0.3 integrates the public connection core from [Arman VPN v1.0.20](https://github.com/armanlife/arman-vpn-client/releases/tag/v1.0.20). The Android, Windows, and Linux apps share the rounded logo, AMiR VPN name, and the light-to-black gradient on the home screen.
+AMiR VPN brings a new visual identity to the public source of [Arman VPN](https://github.com/armanlife/arman-vpn-client) and uses the public connection core from [Arman VPN v1.0.20](https://github.com/armanlife/arman-vpn-client/releases/tag/v1.0.20). The Android, Windows, and Linux apps share the rounded logo, AMiR VPN name, and the light-to-black gradient on the home screen.
 
 | Platform | Latest stable downloads |
 | --- | --- |
@@ -11,16 +11,6 @@ AMiR VPN brings a new visual identity to the public source of [Arman VPN](https:
 Use **About → Check for updates** to find a newer stable AMiR VPN release in this repository and open the download for your platform. Install the package after download. To move from an earlier preview to v1, download the stable package from this table once. On Debian or Ubuntu, install the downloaded package with `sudo apt install ./amir-vpn-linux-x64.deb`, then open AMiR VPN from the app menu or run `amir-vpn`. For the portable download, extract the archive and run `./arman-vpn` from the `amir-vpn` directory.
 
 The [latest release](https://github.com/Amir3M/POL/releases/latest) contains checksums, corresponding source, and dependency notices.
-
-## Share Proxy on Android
-
-Open the **Quick VPN mode switch** on Home and tap **Share Proxy**. New Android installations show the switch by default. Existing installations can enable it in **Settings → General → Quick VPN mode switch**. The first activation asks for consent. Add your Mozilla account first if the app has no account yet. The card shows an active SOCKS5 endpoint once the VPN upstream passes the existing connection test.
-
-The preset keeps the ordinary proxy on loopback. It binds the shared listener to one verified Wi-Fi or hotspot IPv4 address and accepts TCP clients from that address's local subnet. Hotspot discovery depends on Android exposing the tethered Wi-Fi interface. To use another verified address, select it in **Connection details**. The app changes the listener and disconnects clients at the old address. Switching modes or stopping the connection closes the shared listener and its sessions. Android's service keeps watching available endpoints while running. Sharing starts disabled after process restart.
-
-Use the private IPv4 address and configured port with an authenticated SOCKS5 client. Generated credentials are held in memory. The existing configured local proxy login is reused when available. The **Generate new credentials** action gives the shared listener a new in-memory login without changing ordinary proxy settings. A QR or a Telegram `tg://socks` link can contain the password. Share it only with people you trust. SOCKS5 authentication by itself does not encrypt the local connection.
-
-Share Proxy forwards TCP through the VPN upstream and fails closed when that upstream cannot carry the request. SOCKS5 UDP and connected-device statistics are unavailable in this release. Wi-Fi and hotspot behavior, sleep, and traffic over a real Mozilla account should be checked on physical devices.
 
 The connection and sign-in implementation is based on the public Arman VPN source through [6692c4f](https://github.com/armanlife/arman-vpn-client/commit/6692c4f5da016ebcf75e4fd7732991ee46cb1ca5). The public core uses its built-in connection profile. The Windows installer uses a separate application registration and folder. The optional desktop TUN service retains its upstream identity.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Removed the Share Proxy quick mode and its dedicated sharing service from Android.
+- Published stable builds for Android, Windows, and Linux with the Arman VPN 1.0.20 core and standard VPN and local proxy modes.
+
 ## 1.0.3
 
 - Updated the public Arman VPN connection core to v1.0.20 on Android, Windows, and Linux. It refreshes transport selection when the network changes and improves retry behavior and location latency tests.

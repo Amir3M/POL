@@ -309,7 +309,7 @@ jobs:
           fi
           gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" \
             --verify-tag --latest --title "AMiR VPN $VERSION" \
-            --notes 'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core. The update improves transport recovery and location tests while retaining Share Proxy on Android. Source, notices, and checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.'
+            --notes 'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core. Source, notices, and checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.'
       - name: Verify latest stable release and assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -345,9 +345,8 @@ jobs:
         run: |
           sha256sum --check amir-vpn-android.apk.sha256
           install -m 0644 ../screenshots/android-home.png android-home.png
-          install -m 0644 ../screenshots/android-share-proxy-confirmation.png android-share-proxy-confirmation.png
-          printf '# Arman VPN version: %s\n' "$VERSION" > SHA256SUMS.txt
-          sha256sum amir-vpn-android.apk android-home.png android-share-proxy-confirmation.png \
+          printf '# AMiR VPN version: %s\n' "$VERSION" > SHA256SUMS.txt
+          sha256sum amir-vpn-android.apk android-home.png \
             pol-vpn-source.tar.gz pol-vpn-notices.tar.gz >> SHA256SUMS.txt
       - name: Publish the Android stable release
         env:
