@@ -11,12 +11,21 @@
 param(
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Out,
-    [string]$PublicKey
+    [string]$PublicKey,
+    [string]$SigningKeyFile
 )
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$public = if ($PSBoundParameters.ContainsKey('PublicKey')) { $PublicKey } else { & "$PSScriptRoot\signing-key.ps1" }
+$public = if ($PSBoundParameters.ContainsKey('PublicKey')) {
+    $PublicKey
+} else {
+    & "$PSScriptRoot\signing-key.ps1" -SigningKeyFile $SigningKeyFile
+}
+$signArgs = @()
+if ($SigningKeyFile) {
+    $signArgs = @('-key', (Resolve-Path -LiteralPath $SigningKeyFile).Path)
+}
 Push-Location "$root\core"
 try {
     $env:APP_VERSION = $Version
@@ -30,8 +39,10 @@ try {
     go build -tags with_gvisor -trimpath -ldflags $ldflags -o $exe ./cmd/arman-vpn-tun
     if ($LASTEXITCODE -ne 0) { throw 'go build failed (arman-vpn-tun)' }
     if ($public) {
-        go run ./tools/sign $exe
+        go run ./tools/sign @signArgs $exe
         if ($LASTEXITCODE -ne 0) { throw 'signing the TUN service failed' }
+        go run ./tools/sign -verify $public $exe
+        if ($LASTEXITCODE -ne 0) { throw 'verifying the TUN service signature failed' }
     } else {
         Remove-Item "$exe.sig" -ErrorAction SilentlyContinue
     }

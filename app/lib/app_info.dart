@@ -68,13 +68,18 @@ Future<Release?> checkForUpdate({
   UpdateCheck check = UpdateCheck.automatic,
   void Function(List<Announcement>)? onAnnouncements,
 }) async {
-  final srv = server ?? updateServer;
+  final srv = server ?? '';
   final client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 15)
     ..findProxy = (_) =>
         proxy == null || srv.isNotEmpty ? 'DIRECT' : 'PROXY $proxy; DIRECT';
   try {
     final system = os ?? Platform.operatingSystem;
+    // Production callers always use the AMiR GitHub repository. The explicit
+    // source arguments below are for local test fixtures.
+    if (server == null && manifestUrl == null && updatesMirror == null) {
+      return await _latestAmirRelease(client, current, system);
+    }
     final manifest =
         manifestUrl ??
         (srv.isNotEmpty ? '$srv/$updatesFile' : updateManifestUrl);
@@ -143,9 +148,13 @@ const _amirFiles = {
     'installer-x64': 'amir-vpn-windows-setup-x64.exe',
     'archive-x64': 'amir-vpn-windows-x64.zip',
   },
-  'linux': {'amd64': 'amir-vpn-linux-x64.tar.gz'},
+  'linux': {
+    'amd64': 'amir-vpn-linux-x64.tar.gz',
+    'deb-amd64': 'amir-vpn-linux-x64.deb',
+  },
 };
 const _amirChecksums = 'SHA256SUMS.txt';
+const _amirSignature = 'SHA256SUMS.txt.sig';
 
 String _amirReleasePage(String version) =>
     'https://github.com/$githubRepo/releases/tag/v$version';
@@ -164,14 +173,15 @@ bool isAmirDownload(
   if (files == null ||
       !files.containsKey(archive) ||
       release == null ||
-      !release.browserDownloadOnly ||
       !validUpdateVersion(release.version) ||
-      release.downloads.length != files.length) {
+      !release.downloads.containsKey(archive)) {
     return false;
   }
   final version = release.version;
   return release.url == _amirReleasePage(version) &&
       release.checksumsUrl == _amirAssetUrl(version, _amirChecksums) &&
+      (release.browserDownloadOnly ||
+          release.signatureUrl == _amirAssetUrl(version, _amirSignature)) &&
       release.downloads.entries.every(
         (asset) =>
             files[asset.key] == asset.value.file &&
@@ -271,7 +281,12 @@ Release? amirReleaseFromGitHub(
           asset['name'] is String &&
           asset['browser_download_url'] ==
               _amirAssetUrl(version, asset['name']! as String))
-        asset['name']! as String: asset['browser_download_url']! as String,
+        asset['name']! as String: ReleaseDownload(
+          asset['name']! as String,
+          asset['browser_download_url']! as String,
+          sha256: _githubDigest(asset['digest']),
+          size: asset['size']! as int,
+        ),
   };
   if (skipMissingPackages &&
       !assets.any(
@@ -280,19 +295,29 @@ Release? amirReleaseFromGitHub(
     return null;
   }
   if (!downloads.containsKey(_amirChecksums) ||
-      !files.values.every(downloads.containsKey)) {
+      !files.entries.every(
+        (file) => file.key == 'deb-amd64' || downloads.containsKey(file.value),
+      )) {
     throw const FormatException('No AMiR VPN update package for this system');
   }
   return Release(
     version,
     page,
-    checksumsUrl: downloads[_amirChecksums]!,
+    checksumsUrl: downloads[_amirChecksums]!.url,
+    signatureUrl: os == 'android' ? '' : downloads[_amirSignature]?.url ?? '',
     downloads: Map.unmodifiable({
       for (final file in files.entries)
-        file.key: ReleaseDownload(file.value, downloads[file.value]!),
+        if (downloads[file.value] case final download?) file.key: download,
     }),
-    browserDownloadOnly: true,
+    browserDownloadOnly: os == 'android' ||
+        !downloads.containsKey(_amirSignature),
   );
+}
+
+String? _githubDigest(Object? value) {
+  if (value is! String || !value.startsWith('sha256:')) return null;
+  final digest = value.substring(7).toLowerCase();
+  return validUpdateSha256(digest) ? digest : null;
 }
 
 /// [os]'s version in [updates], the decoded [updatesFile]:

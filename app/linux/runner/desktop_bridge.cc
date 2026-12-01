@@ -2,11 +2,14 @@
 
 #include <dlfcn.h>
 #include <glib/gstdio.h>
+#include <unistd.h>
 
 #include <cstring>
 #include <initializer_list>
+#include <memory>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -80,6 +83,8 @@ struct _DesktopBridge {
   std::set<std::string> icons_copied;
   std::string app_icon;
   bool allow_close;
+  bool installing_deb;
+  bool updated_deb;
   GDBusConnection* bus;
   guint notification;
 };
@@ -167,7 +172,7 @@ static GtkWidget* build_menu(DesktopBridge* self, FlValue* items, bool rtl,
 // tray_icon is the icon at path as the tray takes it: a name in an icon
 // folder of the app's own, where each icon is copied once, rather than the
 // file path, which some trays (StatusNotifierItem hosts) do not resolve.
-// The name is armanvpntray_<file>: no theme has it, and it has no dash,
+// The name is amirvpntray_<file>: no theme has it, and it has no dash,
 // since KDE looks a name up in the system's theme first and drops its
 // dashed parts until one matches ("arman-vpn-off" showed Firefox's own
 // icon). Without the library's icon folder call, the path goes.
@@ -177,7 +182,7 @@ static std::string tray_icon(DesktopBridge* self, const gchar* path) {
   }
   if (self->icon_dir.empty()) {
     g_autofree gchar* dir = g_build_filename(g_get_user_runtime_dir(),
-                                             "arman-vpn-tray", nullptr);
+                                             "amir-vpn-tray", nullptr);
     g_mkdir_with_parents(dir, 0700);
     self->icon_dir = dir;
     self->api.set_theme_path(self->indicator, dir);
@@ -187,7 +192,7 @@ static std::string tray_icon(DesktopBridge* self, const gchar* path) {
   if (dot) {
     *dot = '\0';
   }
-  std::string name = std::string("armanvpntray_") + base;
+  std::string name = std::string("amirvpntray_") + base;
   if (self->icons_copied.insert(name).second) {
     g_autofree gchar* data = nullptr;
     gsize length = 0;
@@ -320,6 +325,132 @@ static FlValue* pick_program(DesktopBridge* self, const gchar* title) {
   return picked ? picked : fl_value_new_null();
 }
 
+namespace {
+
+constexpr char kInstalledExecutable[] = "/usr/lib/amir-vpn/arman-vpn";
+constexpr char kInstalledLauncher[] = "/usr/bin/amir-vpn";
+constexpr char kDebUpdateHelper[] = "/usr/lib/amir-vpn/install-update";
+
+struct DebUpdateRequest {
+  DesktopBridge* bridge;
+  FlMethodCall* call;
+};
+
+void deb_install_finished(GObject* object, GAsyncResult* result,
+                          gpointer user_data) {
+  std::unique_ptr<DebUpdateRequest> request(
+      static_cast<DebUpdateRequest*>(user_data));
+  g_autoptr(FlMethodCall) call = request->call;
+  auto* self = request->bridge;
+  self->installing_deb = false;
+
+  GSubprocess* process = G_SUBPROCESS(object);
+  g_autoptr(GError) error = nullptr;
+  g_autofree gchar* stderr_text = nullptr;
+  if (!g_subprocess_communicate_utf8_finish(process, result, nullptr,
+                                           &stderr_text, &error)) {
+    fl_method_call_respond_error(call, "deb-update-failed", error->message,
+                                 nullptr, nullptr);
+    return;
+  }
+  if (g_subprocess_get_successful(process)) {
+    self->updated_deb = true;
+    fl_method_call_respond_success(call, nullptr, nullptr);
+    return;
+  }
+  if (g_subprocess_get_if_exited(process) &&
+      g_subprocess_get_exit_status(process) == 126) {
+    fl_method_call_respond_error(call, "deb-update-cancelled", nullptr, nullptr,
+                                 nullptr);
+    return;
+  }
+  const gchar* message = stderr_text ? g_strstrip(stderr_text) : "";
+  fl_method_call_respond_error(
+      call, "deb-update-failed",
+      *message ? message : "The Debian package could not be installed.",
+      nullptr, nullptr);
+}
+
+void install_deb_update(DesktopBridge* self, FlMethodCall* call, FlValue* args) {
+  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  if (g_strcmp0(executable, kInstalledExecutable) != 0 ||
+      !g_file_test(kDebUpdateHelper, G_FILE_TEST_IS_EXECUTABLE) ||
+      !g_file_test("/usr/bin/pkexec", G_FILE_TEST_IS_EXECUTABLE)) {
+    fl_method_call_respond_error(call, "deb-update-unavailable",
+                                 "The Debian update helper is unavailable.",
+                                 nullptr, nullptr);
+    return;
+  }
+  if (self->installing_deb || self->updated_deb) {
+    fl_method_call_respond_error(call, "deb-update-failed",
+                                 "An update is already in progress.",
+                                 nullptr, nullptr);
+    return;
+  }
+
+  g_autoptr(GError) error = nullptr;
+  const gchar* argv[] = {"/usr/bin/pkexec", "--disable-internal-agent",
+                         kDebUpdateHelper, string_arg(args, "path"),
+                         string_arg(args, "version"), string_arg(args, "sha256"),
+                         nullptr};
+  const auto flags = static_cast<GSubprocessFlags>(
+      G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
+  g_autoptr(GSubprocess) process = g_subprocess_newv(argv, flags, &error);
+  if (!process) {
+    fl_method_call_respond_error(call, "deb-update-unavailable", error->message,
+                                 nullptr, nullptr);
+    return;
+  }
+  self->installing_deb = true;
+  auto* request = new DebUpdateRequest{self, FL_METHOD_CALL(g_object_ref(call))};
+  g_subprocess_communicate_utf8_async(process, nullptr, nullptr,
+                                      deb_install_finished, request);
+}
+
+void restart_deb_update(DesktopBridge* self, FlMethodCall* call) {
+  if (!self->updated_deb) {
+    fl_method_call_respond_error(call, "deb-update-failed",
+                                 "No completed Debian update to restart.",
+                                 nullptr, nullptr);
+    return;
+  }
+  // Wait for the old GTK application to exit before claiming its D-Bus
+  // name. Preserve a data folder explicitly supplied on the command line.
+  constexpr char kRestart[] =
+      "i=0; while kill -0 \"$1\" 2>/dev/null; do "
+      "  i=$((i + 1)); [ \"$i\" -le 300 ] || exit 1; sleep 0.1; "
+      "done; shift; exec \"$@\"";
+  g_autofree gchar* pid = g_strdup_printf("%d", static_cast<int>(getpid()));
+  std::vector<const gchar*> argv = {
+      "/bin/sh", "-c", kRestart, "amir-vpn-restart", pid, kInstalledLauncher};
+  g_autofree gchar* cmdline = nullptr;
+  gsize length = 0;
+  if (g_file_get_contents("/proc/self/cmdline", &cmdline, &length, nullptr)) {
+    for (gsize offset = 0; offset < length;) {
+      const gchar* arg = cmdline + offset;
+      if (offset > 0 && g_str_has_prefix(arg, "--data-dir=")) {
+        argv.push_back(arg);
+      }
+      offset += strlen(arg) + 1;
+    }
+  }
+  argv.push_back(nullptr);
+
+  g_autoptr(GError) error = nullptr;
+  const auto flags = static_cast<GSubprocessFlags>(
+      G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE);
+  g_autoptr(GSubprocess) process = g_subprocess_newv(argv.data(), flags, &error);
+  if (!process) {
+    fl_method_call_respond_error(call, "deb-update-failed", error->message,
+                                 nullptr, nullptr);
+    return;
+  }
+  self->updated_deb = false;
+  fl_method_call_respond_success(call, nullptr, nullptr);
+}
+
+}  // namespace
+
 static void method_call_cb(FlMethodChannel*, FlMethodCall* call,
                            gpointer user_data) {
   auto* self = static_cast<DesktopBridge*>(user_data);
@@ -328,6 +459,14 @@ static void method_call_cb(FlMethodChannel*, FlMethodCall* call,
   if (strcmp(name, "pickProgram") == 0) {
     g_autoptr(FlValue) picked = pick_program(self, string_arg(args, "title"));
     fl_method_call_respond_success(call, picked, nullptr);
+    return;
+  }
+  if (strcmp(name, "installDebUpdate") == 0) {
+    install_deb_update(self, call, args);
+    return;
+  }
+  if (strcmp(name, "restartDebUpdate") == 0) {
+    restart_deb_update(self, call);
     return;
   }
   if (strcmp(name, "setTray") == 0) {
@@ -381,6 +520,8 @@ DesktopBridge* desktop_bridge_new(FlView* view, GtkWindow* window) {
   self->window = window;
   self->indicator = nullptr;
   self->allow_close = false;
+  self->installing_deb = false;
+  self->updated_deb = false;
   self->notification = 0;
   g_autofree gchar* icon = app_icon_path();
   self->app_icon = icon;
@@ -392,7 +533,7 @@ DesktopBridge* desktop_bridge_new(FlView* view, GtkWindow* window) {
                                             self, nullptr);
   if (self->api.Load()) {
     self->indicator = self->api.create(
-        "arman-vpn", "network-vpn", kCategoryApplicationStatus);
+        "amir-vpn", self->app_icon.c_str(), kCategoryApplicationStatus);
   }
   self->bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
   if (self->bus) {

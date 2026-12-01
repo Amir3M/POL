@@ -3,7 +3,9 @@
 ## 1.0.4
 
 - Removed the Share Proxy quick mode and its dedicated sharing service from Android.
-- Published stable builds for Android, Windows, and Linux with the Arman VPN 1.0.20 core and standard VPN and local proxy modes.
+- Updated the Windows and Linux tray icons to show the AMiR VPN logo in every connection state.
+- Added automatic updates from stable releases in `Amir3M/POL`. Desktop archives use signed release checksums. Android checks the package identity and signing certificate before handing the update to the system installer.
+- Users of 1.0.3 and earlier can install 1.0.4 once using the existing update screen or the release downloads.
 
 ## 1.0.3
 

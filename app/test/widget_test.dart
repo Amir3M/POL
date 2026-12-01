@@ -3041,7 +3041,12 @@ void main() {
         pollInterval: const Duration(hours: 1),
       );
       final settings = AppSettings()..updateVersion = known;
-      Updates.start(core, settings, args: args);
+      Updates.start(
+        core,
+        settings,
+        args: args,
+        legacyUpdatesForTesting: true,
+      );
       Updates.available.value = found;
       await tester.pumpWidget(VpnApp(core: core, settings: settings));
       core.start();

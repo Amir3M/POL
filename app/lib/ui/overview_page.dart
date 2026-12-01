@@ -2462,6 +2462,8 @@ class _UpdateNotice extends StatelessWidget {
       Updates.available,
       Updates.failure,
       Updates.resultSeen,
+      Updates.nativeBusy,
+      Updates.nativeStatus,
     ]),
     builder: (context, _) {
       final l = AppLocalizations.of(context);
@@ -2487,6 +2489,31 @@ class _UpdateNotice extends StatelessWidget {
       final VoidCallback? dismiss = release.mandatory
           ? null
           : () => settings.update(dismissedUpdate: release.version);
+      if (Updates.canInstallNative(release)) {
+        final busy = Updates.nativeBusy.value;
+        final issue = Updates.failure.value;
+        return _UpdateBanner(
+          palette: palette,
+          icon: Icons.system_update_rounded,
+          text: busy
+              ? l.updateInstalling(release.version)
+              : Updates.nativeStatus.value ??
+                  (issue == null
+                      ? l.updateAvailable(release.version)
+                      : l.updateFailed(release.version)),
+          tooltip: issue,
+          problem: issue != null,
+          busy: busy,
+          action: busy
+              ? null
+              : (
+                  label: issue == null ? l.updateNow : l.tryAgain,
+                  icon: Icons.system_update_alt_rounded,
+                  onPressed: () => Updates.update(release),
+                ),
+          onClose: busy ? null : dismiss,
+        );
+      }
       if (update == null || release.browserDownloadOnly) {
         return _UpdateBanner(
           palette: palette,

@@ -9,8 +9,8 @@
 # "major.minor.patch" from app/pubspec.yaml.
 #
 # Updates must be signed (Ed25519): with a signing key
-# (ARMAN_VPN_SIGNING_KEY, CI's secret, or the file named by
-# ARMAN_VPN_SIGNING_KEY_FILE), the core installs only releases whose
+# (the first argument's key file, ARMAN_VPN_SIGNING_KEY, or the file named
+# by ARMAN_VPN_SIGNING_KEY_FILE), the core installs only releases whose
 # SHA256SUMS.txt is signed with it, an installed TUN service accepts updates
 # signed with it, and core/arman-vpn-tun.sig is written beside it. Without
 # one the app's updates are downloaded by hand, and the TUN service takes no
@@ -33,9 +33,14 @@ case "$(uname -m)" in
 esac
 module=github.com/armanlife/arman-vpn-client/core
 
+signing_key_file="${1:-}"
+sign_args=()
+if [ -n "$signing_key_file" ]; then
+  sign_args=(-key "$(realpath -- "$signing_key_file")")
+fi
 public=""
-if [ -n "${ARMAN_VPN_SIGNING_KEY:-}${ARMAN_VPN_SIGNING_KEY_FILE:-}" ]; then
-  public="$(cd "$root/core" && go run ./tools/sign -public)"
+if [ -n "$signing_key_file${ARMAN_VPN_SIGNING_KEY:-}${ARMAN_VPN_SIGNING_KEY_FILE:-}" ]; then
+  public="$(cd "$root/core" && go run ./tools/sign "${sign_args[@]}" -public)"
 else
   echo "warning: no signing key (ARMAN_VPN_SIGNING_KEY or ARMAN_VPN_SIGNING_KEY_FILE): this build installs no updates" >&2
 fi
@@ -65,6 +70,11 @@ stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 app="$stage/amir-vpn"
 cp -r "$root/app/build/linux/$flutter_arch/release/bundle" "$app"
+if [ -n "$public" ]; then
+  # RFC 8410 SubjectPublicKeyInfo, followed by the raw Ed25519 public key.
+  { printf '\060\052\060\005\006\003\053\145\160\003\041\000'; printf '%s' "$public" | base64 -d; } \
+    > "$app/update-key.der"
+fi
 if [ -n "${CORE:-}" ]; then
   install -D -m 0755 "$CORE" "$app/core/arman-vpn-core"
 else
@@ -73,7 +83,11 @@ else
 fi
 (cd "$root/core" && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -tags with_gvisor -trimpath \
   -ldflags "$goflags" -o "$app/core/arman-vpn-tun" ./cmd/arman-vpn-tun)
-[ -z "$public" ] || (cd "$root/core" && go run ./tools/sign "$app/core/arman-vpn-tun")
+if [ -n "$public" ]; then
+  (cd "$root/core" &&
+    go run ./tools/sign "${sign_args[@]}" "$app/core/arman-vpn-tun" &&
+    go run ./tools/sign -verify "$public" "$app/core/arman-vpn-tun")
+fi
 install -m 0644 "$root/LICENSE" "$app/LICENSE"
 # Links under the app's and the core's names before 1.0.9, which the update
 # of those versions checks for and starts; the app removes them

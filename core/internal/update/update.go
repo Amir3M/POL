@@ -116,7 +116,8 @@ func AppDir(exe string) string {
 
 // releasesURL is where GitHub serves a release's files:
 // <releasesURL>v<version>/<file>.
-const releasesURL = "https://github.com/Amir3M/POL/releases/download/"
+const releaseRepositoryPath = "/Amir3M/POL/releases/download/"
+const releasesURL = "https://github.com" + releaseRepositoryPath
 
 // ServerEnv names a loopback server for local update tests. It serves
 // <server>/releases/download/v<version>/<file> and is reached directly.
@@ -189,7 +190,7 @@ var errUpdateRunning = errors.New("another update of this app is running")
 // AppArgs are the app's arguments that an update passes on to the next
 // start: started with the computer, or hidden in the tray. A copy started
 // with its own data folder also keeps "--data-dir=<that folder>" (Install).
-var AppArgs = []string{"--autostart", "--hidden"}
+var AppArgs = []string{"--autostart", "--hidden", "--show"}
 
 // InstallRequest is the app's request to install a downloaded version.
 type InstallRequest struct {
@@ -498,7 +499,7 @@ func (m *Manager) transports() []http.RoundTripper {
 // fetch downloads the signed list and the package of version v through t,
 // and keeps them in the version's folder once they check out.
 func (m *Manager) fetch(t http.RoundTripper, v string, source Source) error {
-	small := &http.Client{Transport: t, Timeout: listTimeout}
+	small := &http.Client{Transport: t, Timeout: listTimeout, CheckRedirect: m.checkRedirect}
 	defer small.CloseIdleConnections()
 	sums, err := get(small, source.ChecksumsURL, maxSumsSize)
 	if err != nil {
@@ -519,7 +520,7 @@ func (m *Manager) fetch(t http.RoundTripper, v string, source Source) error {
 	}
 	part := filepath.Join(dir, name+".part")
 	defer os.Remove(part)
-	big := &http.Client{Transport: t, Timeout: packageTimeout}
+	big := &http.Client{Transport: t, Timeout: packageTimeout, CheckRedirect: m.checkRedirect}
 	defer big.CloseIdleConnections()
 	if err := m.getPackage(big, source.URL, part, want); err != nil {
 		return err
@@ -529,9 +530,7 @@ func (m *Manager) fetch(t http.RoundTripper, v string, source Source) error {
 			return err
 		}
 	}
-	metadata, err := json.Marshal(struct {
-		File string `json:"file"`
-	}{name})
+	metadata, err := json.Marshal(source)
 	if err != nil {
 		return err
 	}
@@ -600,12 +599,15 @@ func (m *Manager) getPackage(client *http.Client, u, file, want string) error {
 		return err
 	}
 	h := sha256.New()
-	_, err = io.Copy(io.MultiWriter(f, h, progress{m, stall}), io.LimitReader(resp.Body, maxPackageSize+1))
+	n, err := io.Copy(io.MultiWriter(f, h, progress{m, stall}), io.LimitReader(resp.Body, maxPackageSize+1))
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
 	if err != nil {
 		return stalled(ctx, err)
+	}
+	if n > maxPackageSize {
+		return bad("%s is too large", fileOf(u))
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); got != want {
 		return bad("%s does not match the release's checksum", fileOf(u))

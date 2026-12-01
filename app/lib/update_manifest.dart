@@ -19,12 +19,19 @@ bool newerVersion(String a, String b) {
 
 /// A named file in the signed checksum list, downloaded from any HTTPS host.
 class ReleaseDownload {
-  const ReleaseDownload(this.file, this.url);
+  const ReleaseDownload(this.file, this.url, {this.sha256, this.size});
 
   final String file;
   final String url;
+  final String? sha256;
+  final int? size;
 
-  Map<String, Object?> toJson() => {'file': file, 'url': url};
+  Map<String, Object?> toJson() => {
+    'file': file,
+    'url': url,
+    if (sha256 != null) 'sha256': sha256,
+    if (size != null) 'size': size,
+  };
 }
 
 /// An update offered to one platform. Empty downloads identify a legacy
@@ -76,7 +83,8 @@ class Release {
       throw const FormatException('No update archive for this system');
     }
     return {
-      ...asset.toJson(),
+      'file': asset.file,
+      'url': asset.url,
       'checksums_url': checksumsUrl,
       'signature_url': signatureUrl,
     };
@@ -90,6 +98,9 @@ String archiveKey(String os, String platformVersion) => switch (os) {
   'android' => 'universal',
   _ => '',
 };
+
+bool validUpdateSha256(Object? value) =>
+    value is String && RegExp(r'^[0-9a-f]{64}$').hasMatch(value);
 
 bool validUpdateVersion(Object? value) =>
     value is String && RegExp(r'^\d+\.\d+\.\d+$').hasMatch(value);
@@ -202,7 +213,11 @@ Release? releaseFromJson(Object? value) {
     }
     for (final entry in assets.entries) {
       final asset = entry.value;
-      if (asset is! Map<String, Object?> || !validUpdateUrl(asset['url'])) {
+      if (asset is! Map<String, Object?> ||
+          !validUpdateUrl(asset['url']) ||
+          (asset['sha256'] != null && !validUpdateSha256(asset['sha256'])) ||
+          (asset['size'] != null &&
+              (asset['size'] is! int || (asset['size']! as int) <= 0))) {
         return null;
       }
       final file = asset['file'];
@@ -212,6 +227,8 @@ Release? releaseFromJson(Object? value) {
       downloads[entry.key] = ReleaseDownload(
         file! as String,
         asset['url']! as String,
+        sha256: asset['sha256'] as String?,
+        size: asset['size'] as int?,
       );
     }
   }

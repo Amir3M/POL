@@ -1,8 +1,12 @@
-"""Makes every icon of the program from its symbol, which it draws itself
-(symbol()): four rings at the left, top, bottom, and right, joined along a
-path (left-top, the upright bar top-bottom, bottom-right). From it: the
-symbol alone (white, transparent), the tile (the white symbol on a black
-rounded square), and the tray icons:
+"""Generates application icons and AMiR VPN tray icons.
+
+The tray uses the committed AMiR desktop tile and adds connection badges.
+Use the tray-only command to update those assets without regenerating the
+inherited launcher artwork:
+
+    python app/tool/app_icons.py --tray-only
+
+The original full icon generator draws four linked rings. Its outputs are:
 
 - Android (android/app/src/main/res): an adaptive icon for Android 8+, a
   black background layer and the symbol as the foreground layer, 108 dp
@@ -22,15 +26,10 @@ rounded square), and the tray icons:
 - The web dashboard (core/internal/service/web/icon.png): the tile, for
   the page icon and the logo.
 - The app's logo (assets/logo.png): the tile, beside its name.
-- The tray icons: the symbol on a dark tile, plain while off; while
-  connecting, one ring after the other along the path is filled (four
-  frames); otherwise a dot of the state's color sits on the last bar,
-  between the third ring and the fourth. The app's tray (assets/tray: .ico for Windows, .png for
-  Linux): off, busy1 to busy4, on and idle (green), error (red). The core's
-  tray (core/internal/desktop/tray: .ico for Windows, .png elsewhere): one
-  icon per state, green while the proxy runs, blue while Windows' system
-  proxy points at it, faded while asleep, red on an error; the first frame
-  while waiting.
+- The tray icons: the AMiR tile, plain while off, with four amber frames
+  while connecting, green while connected and red on an error. The core
+  also uses blue while Windows uses the system proxy and softer shades
+  while asleep. Each variant is saved as a Windows ICO and a desktop PNG.
 
 The fox shield of the documentation is docs/images/logo.png, kept as is.
 
@@ -38,6 +37,7 @@ Run from app/ after changing the symbol or the colors (needs Pillow):
 
     python tool/app_icons.py
 """
+from argparse import ArgumentParser
 import os
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
@@ -66,20 +66,15 @@ ADAPTIVE = '''<?xml version="1.0" encoding="utf-8"?>
 
 
 # The symbol in a 24 grid: four rings (radius 2.8, 1.6 thick) at the left,
-# top, bottom, and right, joined left-top, top-bottom, bottom-right. The
-# tray shows the state as a dot of DOT radius on the last bar (bottom-right),
-# with a gap of DOT_GAP around it.
+# top, bottom, and right, joined left-top, top-bottom, bottom-right.
 NODES = [(7, 12), (12, 7), (12, 17), (17, 12)]
 EDGES = [(0, 1), (1, 2), (2, 3)]
 RING, STROKE = 2.8, 1.6
-DOT, DOT_GAP = 4.0, 0.3
 WHITE = (255, 255, 255, 255)
 
 
-def symbol(size, filled=None):
-    """The symbol, white on transparent, on a size px square for the 24
-    grid; filled maps ring indexes to a fill color. Drawn at 4x."""
-    filled = filled or {}
+def symbol(size):
+    """The inherited symbol on a transparent square, drawn at 4x."""
     k = 4
     s = size * k / 24
     img = Image.new('RGBA', (size * k, size * k), (0, 0, 0, 0))
@@ -95,9 +90,6 @@ def symbol(size, filled=None):
         d.ellipse([x - r, y - r, x + r, y + r], fill=WHITE)
         holes.ellipse([x - r + w, y - r + w, x + r - w, y + r - w], fill=255)
     img.paste((0, 0, 0, 0), (0, 0), hole)
-    for n, color in filled.items():
-        x, y = NODES[n][0] * s, NODES[n][1] * s
-        d.ellipse([x - r, y - r, x + r, y + r], fill=color)
     return img.resize((size, size), Image.LANCZOS)
 
 
@@ -248,72 +240,64 @@ def asleep(color):
     return tuple(round(c * 0.45 + g * 0.55) for c, g in zip(color, (150, 160, 158)))
 
 
-TRAY_TILE = (39, 39, 41, 255)
+BUSY_DOTS = [(138, 94, 35), (187, 126, 37), (239, 166, 45), (255, 209, 111)]
 
 
-def tray_icon(filled=None, dot=None):
-    """A tray icon (80 px): the symbol on a dark rounded tile, its rings
-    filled as filled maps them (index: RGB), and a dot of color dot (RGB) on
-    the last bar."""
-    n = 320
-    img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, n - 1, n - 1], radius=round(n * 0.22), fill=TRAY_TILE)
-    art = symbol(round(n * 1.12), {k: v + (255,) for k, v in (filled or {}).items()})
-    off = (n - art.width) // 2
-    img.alpha_composite(art, (off, off))
-    if dot:
-        s = art.width / 24
-        (x1, y1), (x2, y2) = NODES[EDGES[-1][0]], NODES[EDGES[-1][1]]
-        x, y = off + (x1 + x2) / 2 * s, off + (y1 + y2) / 2 * s
-        r = (DOT + DOT_GAP) * s
-        d.ellipse([x - r, y - r, x + r, y + r], fill=TRAY_TILE)
-        r = DOT * s
-        d.ellipse([x - r, y - r, x + r, y + r], fill=dot + (255,))
-    return img.resize((80, 80), Image.LANCZOS)
+def tray_icon(tile, dot=None):
+    image = tile.copy()
+    if dot is not None:
+        n = image.width
+        x, y = n * 0.79, n * 0.78
+        r = n * 0.094
+        outline = r + n * 0.016
+        draw = ImageDraw.Draw(image)
+        draw.ellipse([x - outline, y - outline, x + outline, y + outline], fill=(3, 3, 3, 255))
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=(*dot, 255))
+    return image
 
 
 def save_ico(path, big):
-    images = [big.resize((n, n), Image.LANCZOS) for n in TRAY_SIZES]
+    images = [big.resize((n, n), Image.Resampling.BOX) for n in TRAY_SIZES]
     images[-1].save(path, format='ICO', sizes=[(n, n) for n in TRAY_SIZES], append_images=images[:-1])
 
 
 def tray():
-    # The app's tray.
-    app = os.path.join(APP, 'assets', 'tray')
-    for old in os.listdir(app):
-        os.remove(os.path.join(app, old))
-    icons = {
-        'off': tray_icon(),
-        'on': tray_icon(dot=DOT_GOOD),
-        'idle': tray_icon(dot=DOT_GOOD),
-        'error': tray_icon(dot=DOT_BAD),
+    source = os.path.join(APP, 'linux', 'runner', 'resources', 'app_icon.png')
+    with Image.open(source) as image:
+        tile = image.convert('RGBA')
+    app = {
+        'off': None,
+        'on': DOT_GOOD,
+        'idle': asleep(DOT_GOOD),
+        'error': DOT_BAD,
+        **{'busy%d' % frame: dot for frame, dot in enumerate(BUSY_DOTS, 1)},
     }
-    # Connecting: each ring in turn, along the path.
-    for frame in range(1, 5):
-        icons['busy%d' % frame] = tray_icon({frame - 1: (255, 255, 255)})
-    for name, big in icons.items():
-        save_ico(os.path.join(app, name + '.ico'), big)
-        # Linux (AppIndicator) takes a .png; 64 px stays sharp when scaled.
-        big.resize((64, 64), Image.LANCZOS).save(os.path.join(app, name + '.png'), optimize=True)
-    # The core's tray: an .ico for Windows, a 32 px .png elsewhere.
-    folder = os.path.join(CORE, 'internal', 'desktop', 'tray')
-    os.makedirs(folder, exist_ok=True)
-    states = {
-        'running': tray_icon(dot=DOT_GOOD),
-        'set': tray_icon(dot=DOT_SET),
-        'running-asleep': tray_icon(dot=asleep(DOT_GOOD)),
-        'set-asleep': tray_icon(dot=asleep(DOT_SET)),
-        'waiting': tray_icon({0: (255, 255, 255)}),
-        'error': tray_icon(dot=DOT_BAD),
-        'off': tray_icon(),
+    core = {
+        'off': None,
+        'running': DOT_GOOD,
+        'running-asleep': asleep(DOT_GOOD),
+        'set': DOT_SET,
+        'set-asleep': asleep(DOT_SET),
+        'waiting': BUSY_DOTS[0],
+        'error': DOT_BAD,
     }
-    for name, big in states.items():
-        save_ico(os.path.join(folder, name + '.ico'), big)
-        big.resize((32, 32), Image.LANCZOS).save(os.path.join(folder, name + '.png'), optimize=True)
+    for folder, states, size in (
+        (os.path.join(APP, 'assets', 'tray'), app, 64),
+        (os.path.join(CORE, 'internal', 'desktop', 'tray'), core, 32),
+    ):
+        os.makedirs(folder, exist_ok=True)
+        for name, dot in states.items():
+            big = tray_icon(tile, dot)
+            save_ico(os.path.join(folder, name + '.ico'), big)
+            big.resize((size, size), Image.Resampling.BOX).save(os.path.join(folder, name + '.png'), optimize=True)
 
 
 def main():
+    parser = ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--tray-only', action='store_true', help='regenerate the desktop tray assets only')
+    if parser.parse_args().tray_only:
+        tray()
+        return
     square = tile_art()
     glyph = symbol(1024)
     android(glyph)

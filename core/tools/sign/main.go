@@ -7,6 +7,7 @@
 //	go run ./tools/sign -keygen FILE      write a new private key to FILE, print its public key
 //	go run ./tools/sign -public           print the public key (for -ldflags -X ...signing.Key=)
 //	go run ./tools/sign FILE...           write FILE.sig beside each file
+//	go run ./tools/sign -verify KEY FILE...  verify the detached FILE.sig using public KEY
 //
 // The private key comes from -key FILE, else from ARMAN_VPN_SIGNING_KEY
 // (base64, as CI holds it in a secret), else from the file named by
@@ -23,14 +24,25 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/armanlife/arman-vpn-client/core/internal/signing"
 )
 
 func main() {
 	keygen := flag.String("keygen", "", "write a new private key to this file")
 	keyFile := flag.String("key", "", "the private key file")
 	public := flag.Bool("public", false, "print the public key")
+	verify := flag.String("verify", "", "check signatures with this base64 public key")
 	flag.Parse()
-	if err := run(*keygen, *keyFile, *public, flag.Args()); err != nil {
+	var err error
+	if *verify == "" {
+		err = run(*keygen, *keyFile, *public, flag.Args())
+	} else if *keygen != "" || *keyFile != "" || *public {
+		err = errors.New("-verify cannot be combined with private key options")
+	} else {
+		err = verifyFiles(*verify, flag.Args())
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "sign:", err)
 		os.Exit(1)
 	}
@@ -67,6 +79,27 @@ func run(keygen, keyFile string, public bool, files []string) error {
 		sig := base64.StdEncoding.EncodeToString(ed25519.Sign(priv, data))
 		if err := os.WriteFile(f+".sig", []byte(sig+"\n"), 0o644); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+func verifyFiles(key string, files []string) error {
+	if len(files) == 0 {
+		return errors.New("name the files to verify")
+	}
+	signing.Key = key
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		sig, err := os.ReadFile(file + ".sig")
+		if err != nil {
+			return err
+		}
+		if err := signing.Verify(data, sig); err != nil {
+			return fmt.Errorf("%s: %w", file, err)
 		}
 	}
 	return nil

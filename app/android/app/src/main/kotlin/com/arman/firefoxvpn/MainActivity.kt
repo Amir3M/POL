@@ -253,6 +253,17 @@ class MainActivity : FlutterActivity() {
                 "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
                 "isTv" -> result.success(isTv(resources.configuration))
                 "routingCountries" -> inBackground(result) { routingCountries() }
+                "canInstallUpdates" -> result.success(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                        packageManager.canRequestPackageInstalls()
+                )
+                "installUpdate" -> androidUpdate.install(
+                    call.argument<String>("url"),
+                    call.argument<String>("version"),
+                    call.argument<String>("sha256"),
+                    call.argument<Int>("proxyPort"),
+                    result,
+                )
                 "openUrl" -> {
                     val url = call.argument<String>("url") ?: ""
                     val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -278,6 +289,7 @@ class MainActivity : FlutterActivity() {
 
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    private val androidUpdate by lazy { AndroidApkUpdate(this, worker, main) }
 
     /** Country codes for first-run routing; no phone or location permissions. */
     private fun routingCountries(): Map<String, String> {
@@ -427,6 +439,16 @@ class MainActivity : FlutterActivity() {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
         } ?: uri.lastPathSegment ?: ""
+
+    override fun onPostResume() {
+        super.onPostResume()
+        ApkInstallStatus.resume(this)
+    }
+
+    override fun onPause() {
+        ApkInstallStatus.pause(this)
+        super.onPause()
+    }
 
     override fun onDestroy() {
         // Off, nothing needs the core once the UI is gone.

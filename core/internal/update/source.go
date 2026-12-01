@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -20,6 +22,14 @@ type Source struct {
 
 const packageFile = "package.json"
 const versionPrefix = "# Arman VPN version: "
+const amirVersionPrefix = "# AMiR VPN version: "
+
+// GitHub uses its numeric repository ID as the first object-path component.
+// Pin that ID as well as the storage host so another repository's object
+// cannot serve as this updater's download destination.
+const releaseAssetRepositoryID = "1470071874"
+
+var releaseAssetObject = regexp.MustCompile(`^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$`)
 
 func (m *Manager) defaultSource(v string) Source {
 	base := m.baseURL + "v" + v + "/"
@@ -73,6 +83,41 @@ func (m *Manager) validateSource(v string, source Source) error {
 	return nil
 }
 
+// checkRedirect allows GitHub's single release-storage hop, confined to
+// this repository. A locally configured test server stays on its origin.
+func (m *Manager) checkRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) != 1 || req.URL.User != nil || req.URL.Fragment != "" ||
+		req.URL.Opaque != "" {
+		return http.ErrUseLastResponse
+	}
+	from, to := via[0].URL, req.URL
+	if m.baseURL != releasesURL {
+		if isLoopback(from.Hostname()) && to.Host == from.Host && to.Scheme == from.Scheme {
+			return nil
+		}
+		return http.ErrUseLastResponse
+	}
+	if from.Scheme != "https" || from.Host != "github.com" ||
+		!strings.HasPrefix(from.Path, releaseRepositoryPath) ||
+		to.Scheme != "https" || to.EscapedPath() != to.Path {
+		return http.ErrUseLastResponse
+	}
+	storagePath := "/github-production-release-asset/"
+	switch to.Host {
+	case "release-assets.githubusercontent.com":
+	case "objects.githubusercontent.com":
+		storagePath = "/github-production-release-asset-2e65be/"
+	default:
+		return http.ErrUseLastResponse
+	}
+	object, ok := strings.CutPrefix(to.Path, storagePath+releaseAssetRepositoryID+"/")
+	if !ok || !releaseAssetObject.MatchString(object) {
+		return http.ErrUseLastResponse
+	}
+	req.Header.Del("Referer")
+	return nil
+}
+
 func validPackageName(name string) error {
 	// Names are portable across the supported systems, including Windows.
 	if name == "" || strings.ContainsAny(name, "/\\:\x00\r\n") || strings.Contains(name, "..") || strings.TrimSpace(name) != name {
@@ -98,11 +143,18 @@ func checkedPackageHash(sums, sig []byte, name, v string) (string, error) {
 	}
 	var signedVersion string
 	for _, line := range strings.Split(string(sums), "\n") {
-		if value, ok := strings.CutPrefix(strings.TrimSpace(line), versionPrefix); ok {
+		for _, prefix := range []string{amirVersionPrefix, versionPrefix} {
+			value, ok := strings.CutPrefix(strings.TrimSpace(line), strings.TrimSpace(prefix))
+			if !ok {
+				continue
+			}
 			if signedVersion != "" {
 				return "", bad("the release's checksum list repeats its version")
 			}
-			signedVersion = value
+			signedVersion = strings.TrimSpace(value)
+			if !isVersion(signedVersion) {
+				return "", bad("the release's checksum list has an invalid version")
+			}
 		}
 	}
 	if signedVersion != "" {
@@ -117,19 +169,16 @@ func checkedPackageHash(sums, sig []byte, name, v string) (string, error) {
 
 func (m *Manager) cachedPackageName(v string) (string, error) {
 	data, err := os.ReadFile(filepath.Join(m.versionDir(v), packageFile))
-	if os.IsNotExist(err) {
-		return AssetName(v), nil
-	}
 	if err != nil {
 		return "", err
 	}
-	var saved struct {
-		File string `json:"file"`
-	}
+	var saved Source
 	if err := json.Unmarshal(data, &saved); err != nil {
 		return "", err
 	}
-	if err := validPackageName(saved.File); err != nil {
+	// Earlier versions stored only the file name. Without the source
+	// details, an existing download must be replaced before installation.
+	if err := m.validateSource(v, saved); err != nil {
 		return "", err
 	}
 	return saved.File, nil

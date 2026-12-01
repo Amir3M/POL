@@ -182,6 +182,13 @@ jobs:
         with:
           go-version-file: core/go.mod
           cache-dependency-path: core/go.sum
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Test Windows update installation
+        working-directory: core
+        run: go test ./internal/update
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.0
@@ -189,9 +196,31 @@ jobs:
           cache: true
       - name: Install Inno Setup
         run: choco upgrade innosetup -y --no-progress
+      - name: Derive the AMiR desktop update signing key
+        env:
+          KEYSTORE: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+        run: java scripts/DeriveDesktopUpdateKey.java
       - name: Build Windows installer and portable client
         shell: pwsh
-        run: ./scripts/build-windows.ps1
+        run: |
+          $keyFile = $env:AMIR_DESKTOP_UPDATE_KEY_FILE
+          Remove-Item Env:AMIR_DESKTOP_UPDATE_KEY_FILE
+          try {
+            ./scripts/build-windows.ps1 -SigningKeyFile $keyFile
+          } finally {
+            Remove-Item -LiteralPath $keyFile -Force
+          }
+      - name: Verify the packaged Windows tray icon
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          $source = (Get-FileHash -LiteralPath 'app/assets/tray/off.ico').Hash
+          $bundle = "dist/Arman-VPN-$env:VERSION/data/flutter_assets/assets/tray/off.ico"
+          if ((Get-FileHash -LiteralPath $bundle).Hash -ne $source) {
+            throw 'The packaged Windows tray icon differs from the AMiR icon'
+          }
       - name: Name release files
         shell: pwsh
         run: |
@@ -226,13 +255,32 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb xauth openbox wmctrl xdotool imagemagick python3-pil \
             desktop-file-utils
+      - uses: actions/setup-java@v6
+        if: needs.plan.outputs.build == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Derive the AMiR desktop update signing key
+        if: needs.plan.outputs.build == 'true'
+        env:
+          KEYSTORE: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+        run: java scripts/DeriveDesktopUpdateKey.java
       - name: Build Linux client
         if: needs.plan.outputs.build == 'true'
         run: |
+          key_file="$AMIR_DESKTOP_UPDATE_KEY_FILE"
+          unset AMIR_DESKTOP_UPDATE_KEY_FILE
+          trap 'rm -f -- "$key_file"' EXIT
           sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev
-          bash scripts/build-linux.sh
+          bash scripts/build-linux.sh "$key_file"
           mkdir -p out
           mv dist/*-Linux-amd64.tar.gz out/amir-vpn-linux-x64.tar.gz
+      - name: Verify the packaged Linux tray icon
+        if: needs.plan.outputs.build == 'true'
+        run: |
+          tar -xOf out/amir-vpn-linux-x64.tar.gz amir-vpn/data/flutter_assets/assets/tray/off.png |
+            cmp - app/assets/tray/off.png
       - name: Fetch and verify the published Linux archive
         if: needs.plan.outputs.deb_backfill == 'true'
         env:
@@ -246,10 +294,20 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
+          sh -n scripts/install-linux-deb-update.sh
           bash scripts/package-linux-deb.sh out/amir-vpn-linux-x64.tar.gz "$VERSION" out/amir-vpn-linux-x64.deb
           sudo apt-get install -y ./out/amir-vpn-linux-x64.deb
           test "$(dpkg-query -W -f='${Version}' amir-vpn)" = "$VERSION"
           desktop-file-validate /usr/share/applications/amir-vpn.desktop
+          test -x /usr/lib/amir-vpn/install-update
+          bash -n /usr/lib/amir-vpn/install-update
+          dpkg-query -S /usr/lib/amir-vpn/install-update
+      - name: Verify the installed Debian update key
+        if: needs.plan.outputs.build == 'true'
+        run: |
+          key=/usr/lib/amir-vpn/update-key.der
+          test "$(stat -c '%U:%G:%a' "$key")" = root:root:644
+          openssl pkey -pubin -inform DER -in "$key" -noout
       - name: Check Linux rendering at standard and HiDPI scale
         run: |
           for scale in 1 2; do
@@ -274,6 +332,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: actions/download-artifact@v4
         with:
           pattern: amir-vpn-*
@@ -290,6 +359,31 @@ jobs:
           sha256sum amir-vpn-android.apk amir-vpn-windows-x64.zip \
             amir-vpn-windows-setup-x64.exe amir-vpn-linux-x64.tar.gz \
             amir-vpn-linux-x64.deb pol-vpn-source.tar.gz pol-vpn-notices.tar.gz >> SHA256SUMS.txt
+      - name: Derive the AMiR desktop update signing key
+        env:
+          KEYSTORE: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+        run: java scripts/DeriveDesktopUpdateKey.java
+      - name: Sign and verify the release checksums
+        working-directory: core
+        run: |
+          key_file="$AMIR_DESKTOP_UPDATE_KEY_FILE"
+          unset AMIR_DESKTOP_UPDATE_KEY_FILE
+          trap 'rm -f -- "$key_file"' EXIT
+          manifest=../release/SHA256SUMS.txt
+          public="$(go run ./tools/sign -key "$key_file" -public)"
+          go run ./tools/sign -key "$key_file" "$manifest"
+          go run ./tools/sign -verify "$public" "$manifest"
+          verification="$(mktemp -d "$RUNNER_TEMP/amir-verification.XXXXXX")"
+          tar -xOf ../release/amir-vpn-linux-x64.tar.gz amir-vpn/update-key.der > "$verification/update-key.der"
+          base64 --decode "$manifest.sig" > "$verification/manifest.sig"
+          openssl pkeyutl -verify -keyform DER -pubin -inkey "$verification/update-key.der" \
+            -rawin -in "$manifest" -sigfile "$verification/manifest.sig"
+          for suffix in '' '.sig'; do
+            unzip -p ../release/amir-vpn-windows-x64.zip "AMiR VPN/core/arman-vpn-tun.exe$suffix" > "$verification/tun.exe$suffix"
+          done
+          go run ./tools/sign -verify "$public" "$verification/tun.exe"
+          printf 'AMIR_DESKTOP_UPDATE_PUBLIC_KEY=%s\n' "$public" >> "$GITHUB_ENV"
       - name: Publish the stable release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -307,9 +401,19 @@ jobs:
             echo "::error::Tag $tag refers to a different commit."
             exit 1
           fi
+          {
+            printf 'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core.\n\n'
+            if [[ "$VERSION" == 1.0.4 ]]; then
+              printf '%s\n' \
+                '- Removed Share Proxy from the Android app.' \
+                '- Branded Windows and Linux tray icons for AMiR VPN.' \
+                '- In-app updates use this repository and verify the release before installation.' ''
+            fi
+            printf 'Source, notices, and signed checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.\n'
+          } > "$RUNNER_TEMP/amir-release-notes.md"
           gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" \
             --verify-tag --latest --title "AMiR VPN $VERSION" \
-            --notes 'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core. Source, notices, and checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.'
+            --notes-file "$RUNNER_TEMP/amir-release-notes.md"
       - name: Verify latest stable release and assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -323,6 +427,16 @@ jobs:
               and all(.assets[]; .state == "uploaded" and .size > 0)
             '
 
+      - name: Download the published packages and verify their signatures and digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          downloaded="$(mktemp -d "$RUNNER_TEMP/amir-release.XXXXXX")"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$downloaded"
+          cmp release/SHA256SUMS.txt "$downloaded/SHA256SUMS.txt"
+          (cd core && go run ./tools/sign -verify "$AMIR_DESKTOP_UPDATE_PUBLIC_KEY" "$downloaded/SHA256SUMS.txt")
+          (cd "$downloaded" && sha256sum --check SHA256SUMS.txt)
   publish_android:
     needs: [plan, android]
     if: needs.plan.outputs.android_only == 'true'

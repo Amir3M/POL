@@ -242,7 +242,12 @@ class _UpdateAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([core, Updates.failure]),
+    listenable: Listenable.merge([
+      core,
+      Updates.failure,
+      Updates.nativeBusy,
+      Updates.nativeStatus,
+    ]),
     builder: (context, _) {
       final l = AppLocalizations.of(context);
       final muted = Theme.of(context).textTheme.bodySmall
@@ -257,6 +262,36 @@ class _UpdateAction extends StatelessWidget {
               label: Text(label),
             ),
           );
+      if (Updates.canInstallNative(release)) {
+        final busy = Updates.nativeBusy.value;
+        final issue = Updates.failure.value;
+        final status = Updates.nativeStatus.value;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (status != null || issue != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(status ?? issue!, style: muted),
+              ),
+            if (busy) ...[
+              Text(l.updateInstalling(release.version), style: muted),
+              const SizedBox(height: 8),
+              const LinearProgressIndicator(),
+            ] else
+              button(
+                issue == null ? l.updateNow : l.tryAgain,
+                Icons.system_update_alt_rounded,
+                () => Updates.update(release),
+              ),
+            if (!busy)
+              TextButton(
+                onPressed: () => openDownload(context, release),
+                child: Text(l.download),
+              ),
+          ],
+        );
+      }
       if (update == null || release.browserDownloadOnly) {
         return release.url.isEmpty
             ? const SizedBox.shrink()
@@ -304,6 +339,11 @@ class _UpdateAction extends StatelessWidget {
                 : Icons.system_update_alt_rounded,
             () => Updates.update(release),
           ),
+          if (isAmirDownload(release))
+            TextButton(
+              onPressed: () => openDownload(context, release),
+              child: Text(l.download),
+            ),
         ],
       );
     },

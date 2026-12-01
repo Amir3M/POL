@@ -3,6 +3,8 @@ package update
 import (
 	"crypto/ed25519"
 	"encoding/base64"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,7 +15,11 @@ import (
 
 func signVersion(r *release, v string) {
 	r.sign()
-	r.files[SumsFile] = append(r.files[SumsFile], []byte(versionPrefix+v+"\n")...)
+	appendSignedVersion(r, versionPrefix+v)
+}
+
+func appendSignedVersion(r *release, label string) {
+	r.files[SumsFile] = append(r.files[SumsFile], []byte(label+"\n")...)
 	r.files[SigFile] = []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(r.priv, r.files[SumsFile])))
 }
 
@@ -168,5 +174,124 @@ func TestProductionUpdatesUseOwnVersionedRelease(t *testing.T) {
 	source.SignatureURL = strings.Replace(source.SignatureURL, "/v1.1.0/", "/v1.0.1/", 1)
 	if err := m.DownloadFrom(v, source); err == nil {
 		t.Fatal("accepted signature from the wrong release")
+	}
+}
+
+func TestAMiRVersionMarker(t *testing.T) {
+	r := newRelease(t, "1.2.3")
+	name := "amir-vpn-windows-x64.zip"
+	r.files[name] = r.files[AssetName(r.version)]
+	delete(r.files, AssetName(r.version))
+	r.sign()
+	appendSignedVersion(r, amirVersionPrefix+r.version)
+	if _, err := checkedPackageHash(r.files[SumsFile], r.files[SigFile], name, r.version); err != nil {
+		t.Fatalf("signed AMiR release: %v", err)
+	}
+	if _, err := checkedPackageHash(r.files[SumsFile], r.files[SigFile], name, "1.2.4"); err == nil {
+		t.Fatal("accepted a different version")
+	}
+	appendSignedVersion(r, versionPrefix+r.version)
+	if _, err := checkedPackageHash(r.files[SumsFile], r.files[SigFile], name, r.version); err == nil {
+		t.Fatal("accepted duplicate version markers")
+	}
+}
+
+func TestReleaseRedirectStaysInThisRepository(t *testing.T) {
+	m := &Manager{baseURL: releasesURL}
+	url := m.defaultSource("1.2.3").URL
+	start, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	asset := "79eeebc9-5b41-4d03-aeee-55b7623d575d"
+	modern := "https://release-assets.githubusercontent.com/github-production-release-asset/1470071874/"
+	legacy := "https://objects.githubusercontent.com/github-production-release-asset-2e65be/1470071874/"
+	for _, tc := range []struct {
+		url string
+		ok  bool
+	}{
+		{modern + asset + "?signature=example", true},
+		{legacy + asset, true},
+		{"http" + strings.TrimPrefix(modern, "https") + asset, false},
+		{strings.Replace(modern, "1470071874", "1470071875", 1) + asset, false},
+		{strings.Replace(modern, ".com/", ".com.example/", 1) + asset, false},
+		{strings.Replace(modern, ".com/", ".com:443/", 1) + asset, false},
+		{strings.Replace(modern, "https://", "https://user@", 1) + asset, false},
+		{modern + "%2f" + asset, false},
+		{modern + asset + "/other", false},
+		{"https://example.test/" + asset, false},
+		{"https://github.com/armanlife/arman-vpn-client/releases/download/v1.2.3/package.zip", false},
+	} {
+		req, err := http.NewRequest(http.MethodGet, tc.url, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := m.checkRedirect(req, []*http.Request{start}); (err == nil) != tc.ok {
+			t.Errorf("redirect to %s: %v, want accepted=%v", tc.url, err, tc.ok)
+		}
+		if err := m.checkRedirect(req, []*http.Request{start, req}); !errors.Is(err, http.ErrUseLastResponse) {
+			t.Errorf("accepted a second redirect to %s", tc.url)
+		}
+	}
+}
+
+func TestCachedReleaseRequiresOwnSource(t *testing.T) {
+	t.Setenv(ServerEnv, "")
+	r := newRelease(t, "1.2.3")
+	appDir, dataDir := appFolder(t, "1.0.0", false)
+	m := newManager(appDir, dataDir)
+	source := m.defaultSource(r.version)
+	r.files[source.File] = r.files[AssetName(r.version)]
+	r.sign()
+	appendSignedVersion(r, amirVersionPrefix+r.version)
+	dir := m.versionDir(r.version)
+	for _, name := range []string{source.File, SumsFile, SigFile} {
+		write(t, filepath.Join(dir, name), string(r.files[name]))
+	}
+	saveSource := func(s Source) {
+		data, err := json.Marshal(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, filepath.Join(dir, packageFile), string(data))
+	}
+	saveSource(Source{File: source.File})
+	if _, err := m.checkPackage(r.version); err == nil {
+		t.Fatal("accepted an old cache entry with no source")
+	}
+	foreign := source
+	foreign.URL = strings.Replace(foreign.URL, "Amir3M/POL", "another/project", 1)
+	saveSource(foreign)
+	if _, err := m.checkPackage(r.version); err == nil {
+		t.Fatal("accepted a cached archive from another repo")
+	}
+	saveSource(source)
+	if _, err := m.checkPackage(r.version); err != nil {
+		t.Fatalf("the verified archive was rejected: %v", err)
+	}
+}
+
+func TestRedirectKeepsLoopbackFixtureOnSameOrigin(t *testing.T) {
+	m := &Manager{baseURL: "http://127.0.0.1:8080/releases/download/"}
+	from, err := http.NewRequest(http.MethodGet, m.defaultSource("1.2.3").URL, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		url string
+		ok  bool
+	}{
+		{"http://127.0.0.1:8080/fixture/package", true},
+		{"http://127.0.0.1:8081/fixture/package", false},
+		{"https://127.0.0.1:8080/fixture/package", false},
+		{"http://localhost:8080/fixture/package", false},
+	} {
+		to, err := http.NewRequest(http.MethodGet, tc.url, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := m.checkRedirect(to, []*http.Request{from}); (err == nil) != tc.ok {
+			t.Errorf("fixture redirect to %s: %v, want accepted=%v", tc.url, err, tc.ok)
+		}
 	}
 }

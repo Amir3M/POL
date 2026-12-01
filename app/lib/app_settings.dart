@@ -55,6 +55,7 @@ class AppSettings extends ChangeNotifier {
   DateTime? updateCheckedAt;
   String updateVersion = '';
   String updateUrl = '';
+  String nativeUpdatePrompted = '';
   Map<String, Object?> updateDetails = const {};
   List<Map<String, Object?>> announcementCache = const [];
   Map<String, int> announcementSeen = const {};
@@ -204,6 +205,9 @@ class AppSettings extends ChangeNotifier {
         if (j['dismissed_update'] case final String v) s.dismissedUpdate = v;
         if (j['update_version'] case final String v) s.updateVersion = v;
         if (j['update_url'] case final String v) s.updateUrl = v;
+        if (j['native_update_prompted'] case final String v) {
+          s.nativeUpdatePrompted = v;
+        }
         if (j['update_details'] case final Map<String, Object?> v) {
           s.updateDetails = v;
         }
@@ -256,6 +260,7 @@ class AppSettings extends ChangeNotifier {
     DateTime? updateCheckedAt,
     String? updateVersion,
     String? updateUrl,
+    String? nativeUpdatePrompted,
     Map<String, Object?>? updateDetails,
     List<Map<String, Object?>>? announcementCache,
     Map<String, int>? announcementSeen,
@@ -280,6 +285,7 @@ class AppSettings extends ChangeNotifier {
     this.updateCheckedAt = updateCheckedAt ?? this.updateCheckedAt;
     this.updateVersion = updateVersion ?? this.updateVersion;
     this.updateUrl = updateUrl ?? this.updateUrl;
+    this.nativeUpdatePrompted = nativeUpdatePrompted ?? this.nativeUpdatePrompted;
     this.updateDetails = updateDetails ?? this.updateDetails;
     this.announcementCache = announcementCache ?? this.announcementCache;
     this.announcementSeen = announcementSeen ?? this.announcementSeen;
@@ -292,6 +298,11 @@ class AppSettings extends ChangeNotifier {
     this.signInMethod = signInMethod ?? this.signInMethod;
     notifyListeners();
     _saveTail = _saveTail.then((_) => _save());
+  }
+
+  Future<void> rememberNativeUpdatePrompt(String version) {
+    update(nativeUpdatePrompted: version);
+    return _saveTail;
   }
 
   Future<void> _save() async {
@@ -313,6 +324,7 @@ class AppSettings extends ChangeNotifier {
           'update_checked_at': updateCheckedAt?.toIso8601String(),
           'update_version': updateVersion,
           'update_url': updateUrl,
+          'native_update_prompted': nativeUpdatePrompted,
           'update_details': updateDetails,
           'announcement_cache': announcementCache,
           'announcement_seen': announcementSeen,

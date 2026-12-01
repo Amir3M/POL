@@ -52,12 +52,41 @@ def tap(node):
     adb("shell", "input", "tap", (left + right) // 2, (top + bottom) // 2)
 
 
+def dismiss_launcher_anr(root):
+    if root is None:
+        return False
+    system_nodes = [
+        node for node in root.iter("node") if node.get("package") == "android"
+    ]
+    if not any("Quickstep isn't responding" in labels(node) for node in system_nodes):
+        return False
+    close = next(
+        (
+            node for node in system_nodes
+            if node.get("resource-id") == "android:id/aerr_close"
+        ),
+        None,
+    )
+    if close is None:
+        close = next((node for node in system_nodes if "Close app" in labels(node)), None)
+    if close is None:
+        return False
+    print("Closing the unresponsive emulator launcher.")
+    tap(close)
+    return True
+
+
 def open_home():
     deadline = time.monotonic() + 100
     started = False
     missing_modes = None
     while time.monotonic() < deadline:
-        nodes = list(app_nodes(hierarchy()))
+        root = hierarchy()
+        if dismiss_launcher_anr(root):
+            started = False
+            time.sleep(1)
+            continue
+        nodes = list(app_nodes(root))
         screen = "\n".join(value for node in nodes for value in labels(node))
         if "AMiR VPN" in screen and (
             "Disconnected" in screen or "Tap to connect" in screen
@@ -100,6 +129,9 @@ def main():
         print("Verified the installed release APK and captured its Android home.")
     except Exception:
         capture(args.out / "android-launch-failure.png")
+        root = hierarchy()
+        if root is not None:
+            (args.out / "android-launch-failure.xml").write_bytes(ET.tostring(root))
         log = adb("logcat", "-d", "-t", "300", check=False)
         (args.out / "android-launch.log").write_bytes(log.stdout)
         raise

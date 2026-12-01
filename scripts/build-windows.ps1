@@ -18,8 +18,12 @@
 # SHA256SUMS.txt its private half signed.
 # PowerShell 7: Windows PowerShell 5.1 writes zip paths with backslashes.
 #Requires -Version 7
-param([string]$AppVersion)
+param([string]$AppVersion, [string]$SigningKeyFile)
 $ErrorActionPreference = 'Stop'
+
+if ($SigningKeyFile) {
+    $SigningKeyFile = (Resolve-Path -LiteralPath $SigningKeyFile).Path
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 $match = Select-String -Path "$root\app\pubspec.yaml" -Pattern '^version:\s*(\d+\.\d+\.\d+)'
@@ -63,7 +67,7 @@ if (-not (Test-Path "$out\d3dcompiler_47.dll")) {
     throw 'd3dcompiler_47.dll is not in the build: install the Windows SDK (Visual Studio Installer, C++ desktop development)'
 }
 
-$public = & "$PSScriptRoot\signing-key.ps1"
+$public = & "$PSScriptRoot\signing-key.ps1" -SigningKeyFile $SigningKeyFile
 Push-Location "$root\core"
 try {
     # The executable's icon and version information (Windows resources).
@@ -86,7 +90,7 @@ try {
         go build -trimpath -ldflags $ldflags -o "$out\core\arman-vpn-core.exe" ./cmd/arman-vpn-core
     }
     if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
-    & "$PSScriptRoot\build-windows-tun.ps1" -Version $version -Out "$out\core" -PublicKey $public
+    & "$PSScriptRoot\build-windows-tun.ps1" -Version $version -Out "$out\core" -PublicKey $public -SigningKeyFile $SigningKeyFile
 } finally { Pop-Location }
 
 # A clean copy named as the user sees it, for the zip and the installer.

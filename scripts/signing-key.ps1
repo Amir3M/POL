@@ -8,15 +8,20 @@
 # scripts pass the result to the core and the TUN service
 # (-X ...internal/signing.Key=...).
 #Requires -Version 7
+param([string]$SigningKeyFile)
 $ErrorActionPreference = 'Stop'
 
-if (-not ($env:ARMAN_VPN_SIGNING_KEY -or $env:ARMAN_VPN_SIGNING_KEY_FILE)) {
+if (-not ($SigningKeyFile -or $env:ARMAN_VPN_SIGNING_KEY -or $env:ARMAN_VPN_SIGNING_KEY_FILE)) {
     Write-Warning 'No signing key (ARMAN_VPN_SIGNING_KEY or ARMAN_VPN_SIGNING_KEY_FILE): this build takes no updates'
     return ''
 }
+$signArgs = @()
+if ($SigningKeyFile) {
+    $signArgs = @('-key', (Resolve-Path -LiteralPath $SigningKeyFile).Path)
+}
 Push-Location (Join-Path (Split-Path -Parent $PSScriptRoot) 'core')
 try {
-    $public = (go run ./tools/sign -public).Trim()
+    $public = (go run ./tools/sign @signArgs -public).Trim()
     if ($LASTEXITCODE -ne 0 -or -not $public) { throw 'reading the signing key failed' }
     $public
 } finally { Pop-Location }
