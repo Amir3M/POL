@@ -54,7 +54,7 @@ Depends: libc6 (>= 2.35), libstdc++6, libgtk-3-0t64 | libgtk-3-0, libepoxy0, lib
 Recommends: libayatana-appindicator3-1, pkexec | policykit-1
 Homepage: https://github.com/Amir3M/POL
 Description: AMiR VPN desktop client
- An independently branded build of the Arman VPN open-source client.
+ Connect to VPN and manage local proxy settings.
 EOF
 
 mkdir -p "$(dirname "$output")"

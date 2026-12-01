@@ -2455,6 +2455,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('9.9'), findsOneWidget);
     expect(find.text('Check for updates'), findsWidgets);
+    expect(
+      find.text('Based on Firefox IP Protection by Mozilla.'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox());
     core.dispose();

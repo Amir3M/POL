@@ -141,6 +141,8 @@ jobs:
         run: |
           mv pol-vpn-release.apk amir-vpn-android.apk
           mv pol-vpn-release.apk.sha256 amir-vpn-android.apk.sha256
+          mv pol-vpn-source.tar.gz amir-vpn-source.tar.gz
+          mv pol-vpn-notices.tar.gz amir-vpn-notices.tar.gz
           sed -i 's/  pol-vpn-release\.apk$/  amir-vpn-android.apk/' amir-vpn-android.apk.sha256
           sha256sum --check amir-vpn-android.apk.sha256
       - name: Enable Android emulator acceleration
@@ -358,7 +360,7 @@ jobs:
           printf '# AMiR VPN version: %s\n' "$VERSION" > SHA256SUMS.txt
           sha256sum amir-vpn-android.apk amir-vpn-windows-x64.zip \
             amir-vpn-windows-setup-x64.exe amir-vpn-linux-x64.tar.gz \
-            amir-vpn-linux-x64.deb pol-vpn-source.tar.gz pol-vpn-notices.tar.gz >> SHA256SUMS.txt
+            amir-vpn-linux-x64.deb amir-vpn-source.tar.gz amir-vpn-notices.tar.gz >> SHA256SUMS.txt
       - name: Derive the AMiR desktop update signing key
         env:
           KEYSTORE: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_BASE64 }}
@@ -402,12 +404,14 @@ jobs:
             exit 1
           fi
           {
-            printf 'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core.\n\n'
+            printf 'Based on Firefox IP Protection by Mozilla.\n\nStable AMiR VPN builds for Android, Windows x64, and Linux x64.\n\n'
             if [[ "$VERSION" == 1.0.4 ]]; then
               printf '%s\n' \
                 '- Removed Share Proxy from the Android app.' \
                 '- Branded Windows and Linux tray icons for AMiR VPN.' \
                 '- In-app updates use this repository and verify the release before installation.' ''
+            elif [[ "$VERSION" == 1.0.5 ]]; then
+              printf '%s\n' '- Consistent AMiR VPN branding across the apps and release downloads.' ''
             fi
             printf 'Source, notices, and signed checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.\n'
           } > "$RUNNER_TEMP/amir-release-notes.md"
@@ -437,6 +441,61 @@ jobs:
           cmp release/SHA256SUMS.txt "$downloaded/SHA256SUMS.txt"
           (cd core && go run ./tools/sign -verify "$AMIR_DESKTOP_UPDATE_PUBLIC_KEY" "$downloaded/SHA256SUMS.txt")
           (cd "$downloaded" && sha256sum --check SHA256SUMS.txt)
+      - name: Align the branding in release notes
+        if: needs.plan.outputs.version == '1.0.5' && github.repository == 'Amir3M/POL'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          update_release_copy() {
+            local tag="$1" old_intro="$2" new_intro="$3" old_title="${4:-}" new_title="${5:-}"
+            local release patch release_id
+            release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
+            release_id="$(jq -er '.id' <<< "$release")"
+            patch="$(jq --arg old "$old_intro" --arg new "$new_intro" \
+              --arg old_title "$old_title" --arg new_title "$new_title" '
+                (if ((.body // "") | startswith($old))
+                  then {body: ($new + (.body | ltrimstr($old)))}
+                  else {} end)
+                + (if $old_title != "" and .name == $old_title
+                  then {name: $new_title}
+                  else {} end)
+              ' <<< "$release")"
+            if [[ "$patch" == '{}' ]]; then
+              echo "Release $tag has no matching title or introduction to update."
+              return
+            fi
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" --input - \
+              <<< "$patch" | jq -e --arg tag "$tag" --argjson patch "$patch" '
+                .tag_name == $tag
+                and ($patch.body == null or .body == $patch.body)
+                and ($patch.name == null or .name == $patch.name)
+              '
+          }
+          update_release_copy 'v1.0.4' \
+            'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core.' \
+            'Stable AMiR VPN builds for Android, Windows x64, and Linux x64 with connection core v1.0.20.'
+          update_release_copy 'v1.0.3' \
+            'Stable Android, Windows x64, and Linux x64 builds with the public Arman VPN v1.0.20 connection core.' \
+            'Stable AMiR VPN builds for Android, Windows x64, and Linux x64 with connection core v1.0.20.'
+          update_release_copy 'v1.0.1' \
+            'Stable Android, Windows x64, and Linux x64 builds based on the public source of Arman VPN, distributed under GPL-3.0.' \
+            'Stable AMiR VPN builds for Android, Windows x64, and Linux x64, distributed under GPL-3.0.'
+          update_release_copy 'v1.0.0' \
+            'Stable Android, Windows x64, and Linux x64 builds based on the public source of Arman VPN, distributed under GPL-3.0.' \
+            'Stable AMiR VPN builds for Android, Windows x64, and Linux x64, distributed under GPL-3.0.'
+          update_release_copy 'amir-vpn-1.0.19-201debcbe3ac' \
+            'Independent Android, Windows x64 and Linux x64 builds based on the public source of Arman VPN v1.0.19 and distributed under GPL-3.0.' \
+            'Independent AMiR VPN builds for Android, Windows x64, and Linux x64 with connection core v1.0.19, distributed under GPL-3.0.'
+          update_release_copy 'pol-arman-1.0.19-e7828cfed3df' \
+            'Android rebrand of Arman VPN v1.0.19, distributed under GPL-3.0.' \
+            'Android preview with connection core v1.0.19, distributed under GPL-3.0.' \
+            'POL VPN based on Arman VPN 1.0.19' \
+            'POL VPN — Android preview (1.0.19, build 157)'
+          update_release_copy 'pol-arman-1.0.19-4440751e4068' \
+            'Android rebrand of Arman VPN v1.0.19, distributed under GPL-3.0.' \
+            'Android preview with connection core v1.0.19, distributed under GPL-3.0.' \
+            'POL VPN based on Arman VPN 1.0.19' \
+            'POL VPN — Android preview (1.0.19, build 158)'
   publish_android:
     needs: [plan, android]
     if: needs.plan.outputs.android_only == 'true'
@@ -461,7 +520,7 @@ jobs:
           install -m 0644 ../screenshots/android-home.png android-home.png
           printf '# AMiR VPN version: %s\n' "$VERSION" > SHA256SUMS.txt
           sha256sum amir-vpn-android.apk android-home.png \
-            pol-vpn-source.tar.gz pol-vpn-notices.tar.gz >> SHA256SUMS.txt
+            amir-vpn-source.tar.gz amir-vpn-notices.tar.gz >> SHA256SUMS.txt
       - name: Publish the Android stable release
         env:
           GH_TOKEN: ${{ github.token }}

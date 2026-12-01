@@ -1,4 +1,4 @@
-/* Arman VPN dashboard. Dark by default; light follows the system or the
+/* AMiR VPN dashboard. Dark by default; light follows the system or the
    theme switch (data-theme on <html>). */
 :root {
   --bg: #0b0d12;
@@ -179,7 +179,7 @@ input.secret:not(.revealed) { -webkit-text-security: disc; }
   backdrop-filter: blur(10px);
 }
 .brand { display: flex; align-items: center; gap: .75rem; padding: 0 .4rem; }
-/* The program's icon (icon.png, made by app/tool/app_icons.py). */
+/* The AMiR VPN icon. */
 .brand-mark {
   width: 40px; height: 40px; flex: none;
   background: url("icon.png") center / contain no-repeat;

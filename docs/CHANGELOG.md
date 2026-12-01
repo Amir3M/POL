@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Updated the About screen, backup filenames, desktop labels, and documentation to use AMiR VPN branding.
+
 ## 1.0.4
 
 - Removed the Share Proxy quick mode and its dedicated sharing service from Android.
@@ -9,7 +13,7 @@
 
 ## 1.0.3
 
-- Updated the public Arman VPN connection core to v1.0.20 on Android, Windows, and Linux. It refreshes transport selection when the network changes and improves retry behavior and location latency tests.
+- Updated the connection core to v1.0.20 on Android, Windows, and Linux. It refreshes transport selection when the network changes and improves retry behavior and location latency tests.
 - Integrated the core's local data usage counters and API. The AMiR app continues to show its existing account quota view.
 - Retained the Android regional routing lists, Share Proxy, and the AMiR VPN release source for app updates.
 

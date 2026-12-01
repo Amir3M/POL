@@ -1,11 +1,11 @@
-# Arman VPN on OpenWrt
+# AMiR VPN on OpenWrt
 
 Your router becomes a **proxy** (SOCKS5 and HTTP, one port) with a **web panel**. Your devices use it, and their traffic goes through Mozilla's VPN servers.
 
 ## Contents
 
 - [Before you start](#before-you-start)
-- [1. Get the core](#1-get-the-core)
+- [1. Build the core and copy it to the router](#1-build-the-core-and-copy-it-to-the-router)
 - [2. Open it to your network](#2-open-it-to-your-network)
 - [3. Start it with the router](#3-start-it-with-the-router)
 - [4. Add your accounts in the panel](#4-add-your-accounts-in-the-panel)
@@ -24,35 +24,17 @@ Your router becomes a **proxy** (SOCKS5 and HTTP, one port) with a **web panel**
 
 Tested on a Xiaomi Redmi Router AX6S: 12 MB of RAM idle, 20 MB with traffic.
 
-## 1. Get the core
+## 1. Build the core and copy it to the router
 
-**Way A: on the router.** Copy all of this and paste it. It picks the right file for your router:
+1. On the router, check its architecture with `uname -m`. Use `amd64` for `x86_64`, `arm64` for `aarch64`, or `armv7` for a supported 32-bit ARM router.
+2. On a computer with Bash and the Go version in [core/go.mod](../core/go.mod), run this command from the AMiR VPN source checkout.
 
-```sh
-mkdir -p /root/arman-vpn && cd /root/arman-vpn
-case "$(uname -m)" in
-  aarch64) arch=arm64 ;;
-  x86_64) arch=amd64 ;;
-  armv7*) arch=armv7 ;;
-esac
-wget -O core.tar.gz "https://github.com/armanlife/arman-vpn-client/releases/latest/download/arman-vpn-core-linux-$arch.tar.gz"
-tar -xzf core.tar.gz && mv "arman-vpn-core-linux-$arch/arman-vpn-core" . && rm -r core.tar.gz "arman-vpn-core-linux-$arch"
-chmod +x arman-vpn-core
-```
+   ```sh
+   bash scripts/build-linux-core.sh
+   ```
 
-- Certificate error? `opkg update && opkg install ca-bundle` (on 25.12 and newer: `apk add ca-bundle`)
-- No access to GitHub? Use way B.
-
-**Way B: from a computer**
-
-1. On the router, check the processor: `grep DISTRIB_ARCH /etc/openwrt_release`
-   `x86_64` → **amd64** · `aarch64_…` → **arm64** · `arm_cortex-a…` → **armv7**
-2. Download [arm64](https://github.com/armanlife/arman-vpn-client/releases/latest/download/arman-vpn-core-linux-arm64.tar.gz), [amd64](https://github.com/armanlife/arman-vpn-client/releases/latest/download/arman-vpn-core-linux-amd64.tar.gz), or [armv7](https://github.com/armanlife/arman-vpn-client/releases/latest/download/arman-vpn-core-linux-armv7.tar.gz) and unpack it.
-3. Open [Bitvise SSH Client](https://www.bitvise.com/ssh-client-download) or [WinSCP](https://winscp.net/): router address, port 22, user `root`.
-4. Put `arman-vpn-core` in `/root/arman-vpn/` (make the folder).
-5. On the router: `chmod +x /root/arman-vpn/arman-vpn-core`
-
-The file window does not open? Install `openssh-sftp-server` on the router, or pick **SCP** in WinSCP.
+3. Open the matching `dist/arman-vpn-core-linux-<arch>.tar.gz` archive and copy its `arman-vpn-core` binary to `/root/arman-vpn/` on the router. Use SCP or a file transfer client such as [WinSCP](https://winscp.net/).
+4. On the router, run `chmod +x /root/arman-vpn/arman-vpn-core`.
 
 ## 2. Open it to your network
 
@@ -131,11 +113,11 @@ Calls and games on other ports do not work.
 
 ## 6. The whole network, with PassWall2
 
-With [PassWall2](https://github.com/Openwrt-Passwall/openwrt-passwall2) on the router, every device goes through Arman VPN with no setting on the device, and PassWall2's own rules choose what goes through it and what goes direct.
+With [PassWall2](https://github.com/Openwrt-Passwall/openwrt-passwall2) on the router, every device goes through AMiR VPN with no setting on the device, and PassWall2's own rules choose what goes through it and what goes direct.
 
 1. **Node List → Add:** protocol **Socks**, address `127.0.0.1`, port `10810`, and the proxy login from step 2.
 2. **Basic Settings:** choose this node and turn the main switch on.
-3. **Turn off Localhost Proxy** (the router's own traffic). Otherwise Arman VPN's own connections go back into it in a loop, and nothing connects.
+3. **Turn off Localhost Proxy** (the router's own traffic). Otherwise AMiR VPN's own connections go back into it in a loop, and nothing connects.
 4. **DNS → Remote DNS Protocol: DoH** (`https://1.1.1.1/dns-query`).
 5. Make your routing rules in PassWall2 (for example, your country's sites direct).
 

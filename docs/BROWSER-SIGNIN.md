@@ -1,8 +1,8 @@
 # Browser sign-in, and moving an account to another device
 
 Mozilla's sign-in servers sit behind a security check that sometimes
-refuses sign-ins that do not come from a real browser. The Windows, macOS,
-and Android apps have a way around it: **sign in with the browser**, where the
+refuses sign-ins that do not come from a real browser. The released Windows and
+Android apps and local macOS builds offer **sign in with the browser**. The
 account is added on Mozilla's own sign-in page inside the app. The
 terminal (`arman-vpn-core -add-account`) and the web panel have no
 browser, so when the check refuses them, add the account in an app and
@@ -11,8 +11,7 @@ also need the browser sign-in.
 
 ## 1. Sign in with the browser in an app
 
-1. Install the Arman VPN app on Windows, macOS, or Android
-   ([downloads](https://github.com/armanlife/arman-vpn-client#downloads)).
+1. Install AMiR VPN for Windows or Android from [GitHub Releases](https://github.com/Amir3M/POL/releases).
 2. Open **Accounts** and change **Sign-in method** from the default,
    **Sign in directly**, to **Sign in with the browser**.
 3. Press **Add account** and sign in on Mozilla's page. Any verification
@@ -35,7 +34,7 @@ folder under `accounts` in the data folder:
 
 | System | Data folder |
 | --- | --- |
-| Windows | `user-data` next to the app, usually `%LOCALAPPDATA%\Programs\Arman VPN\user-data` (installs from before the rename: `...\Firefox VPN Client\user-data`); a portable copy keeps it next to its exe |
+| Windows | `user-data` next to the app, usually `%LOCALAPPDATA%\Programs\AMiR VPN\user-data`; a portable copy keeps it next to its exe |
 | macOS | `~/Library/Application Support/Arman VPN` |
 | Linux | `~/.local/share/arman-vpn`, or `$XDG_DATA_HOME/arman-vpn`; a service started with `-data-dir` uses that folder |
 | Docker | `/var/lib/arman-vpn` in the volume (`docker stop` before copying files in) |

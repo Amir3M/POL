@@ -252,7 +252,7 @@ begin
     Exit;
   if IsArmanInstallDirectory(WizardDirValue) then
   begin
-    SuppressibleMsgBox('Choose a folder separate from the Arman VPN installation.', mbError, MB_OK, IDOK);
+    SuppressibleMsgBox('Choose a folder separate from the existing VPN installation.', mbError, MB_OK, IDOK);
     Result := False;
   end
   else if not CanWrite(WizardDirValue) then
@@ -266,7 +266,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   if IsArmanInstallDirectory(WizardDirValue) then
-    Result := 'Choose a folder separate from the Arman VPN installation.'
+    Result := 'Choose a folder separate from the existing VPN installation.'
   else if not CanWrite(WizardDirValue) then
     Result := CustomMessage('DirNotWritable');
 end;

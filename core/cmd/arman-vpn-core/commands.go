@@ -115,7 +115,7 @@ func runListAccounts(paths service.DataPaths) error {
 // use marked, its state, and its data.
 func writeAccountList(out io.Writer, p paint, list []accounts.Account, activeID string, enabled map[string]bool, threshold float64, now time.Time) {
 	const rule = "────────────────────────────────────────────────────────────────"
-	fmt.Fprintf(out, "\n  %s\n  %s\n", p.bold("Arman VPN accounts"), p.dim(rule))
+	fmt.Fprintf(out, "\n  %s\n  %s\n", p.bold("AMiR VPN accounts"), p.dim(rule))
 	if len(list) == 0 {
 		fmt.Fprintf(out, "    No accounts yet. Add one: %s\n\n", p.cyan("arman-vpn add-account"))
 		return
@@ -309,9 +309,7 @@ func interactiveSignIn() (*fxa.TokenResponse, string, string) {
 	return token, email, password
 }
 
-// accountTransferGuide explains signing in with the app's browser page
-// and moving the account to a device without one.
-const accountTransferGuide = "https://github.com/armanlife/arman-vpn-client/blob/main/docs/BROWSER-SIGNIN.md"
+const appDownloadURL = "https://github.com/Amir3M/POL/releases/latest"
 
 // printBlockedHint suggests the app's browser sign-in when Fastly's bot
 // check keeps refusing the terminal one.
@@ -321,9 +319,9 @@ func printBlockedHint(err error) {
 	}
 	fmt.Println()
 	fmt.Println("Mozilla's security check is refusing sign-ins from this program right now.")
-	fmt.Println("Tip: sign in with the browser in the Arman VPN app, then copy that")
+	fmt.Println("Tip: sign in with the browser in the AMiR VPN app, then copy that")
 	fmt.Println("device's data folder to this one.")
-	fmt.Println("Guide: " + accountTransferGuide)
+	fmt.Println("Download AMiR VPN: " + appDownloadURL)
 }
 
 // verifySessionInteractively prompts for the confirmation code FxA sent to

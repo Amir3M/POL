@@ -1,6 +1,6 @@
 "use strict";
 
-// Arman VPN dashboard. All server data is rendered with textContent; no
+// AMiR VPN dashboard. All server data is rendered with textContent; no
 // response value is ever interpreted as HTML.
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -374,7 +374,7 @@ function showView(name) {
   $("#page-title").textContent = title;
   $("#page-sub").textContent = sub;
   $("#page-sub").hidden = !sub;
-  document.title = `${title} · Arman VPN`;
+  document.title = `${title} · AMiR VPN`;
   if (name === "settings") loadSettings().catch(reportError);
   if (name === "accounts") loadAccounts().catch(reportError);
   if (name === "locations") loadLocations().catch(reportError);
@@ -477,7 +477,7 @@ function renderStatus() {
   const phase = s.state.phase;
   const label = PHASE_LABELS[phase] || phase;
 
-  $("#version-tag").textContent = s.version ? `Arman VPN ${s.version}` : "";
+  $("#version-tag").textContent = s.version ? `AMiR VPN ${s.version}` : "";
   const pill = $("#state-pill");
   const asleep = phase === "running" && s.proxy && s.proxy.sleeping_since;
   // A sleeping proxy has its own look everywhere: it is not connected.
@@ -811,10 +811,10 @@ async function renderHelp() {
   const hostPart = host.includes(":") ? `[${host}]` : host;
   const address = `${hostPart}:${port}`;
   const userinfo = base64(`${proxy.username || ""}:${proxy.password || ""}`).replace(/=+$/, "");
-  const link = `socks://${userinfo}@${address}#${encodeURIComponent("Arman VPN")}`;
+  const link = `socks://${userinfo}@${address}#${encodeURIComponent("AMiR VPN")}`;
   $("#help-socks-addr").textContent = address;
   // The password stays out of sight; the copied link has it.
-  $("#help-socks-link").textContent = proxy.password ? `socks://…@${address}#Arman VPN` : `socks://${userinfo}@${address}#Arman VPN`;
+  $("#help-socks-link").textContent = proxy.password ? `socks://…@${address}#AMiR VPN` : `socks://${userinfo}@${address}#AMiR VPN`;
   $("#help-copy-addr").onclick = () => copyText(address);
   $("#help-copy-link").onclick = () => copyText(link, "the link");
 }
@@ -1292,14 +1292,14 @@ function renderSignIn(view) {
       // browser sign-in, moved over by its data folder.
       if (view.error_code === "blocked") {
         message.replaceChildren(
-          el("span", { text: "Tip: sign in with the browser in the Arman VPN app, then copy that device's data folder to this machine." }),
+          el("span", { text: "Sign in with the browser in AMiR VPN. Then save a backup in Accounts and import it here." }),
           el("a", {
             class: "btn primary",
             style: "margin-top:10px; width:fit-content",
-            href: "https://github.com/armanlife/arman-vpn-client/blob/main/docs/BROWSER-SIGNIN.md",
+            href: "https://github.com/Amir3M/POL/releases/latest",
             target: "_blank",
             rel: "noreferrer",
-            text: "How to do it",
+            text: "Download AMiR VPN",
           }),
         );
         message.style.display = "grid";
@@ -1354,7 +1354,7 @@ async function saveBackup() {
       try { data = await response.json(); } catch { /* empty body */ }
       throw new ApiError(response.status, (data && data.error) || response.statusText);
     }
-    const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "")?.[1] || "Arman-VPN-backup.zip";
+    const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "")?.[1] || "AMiR-VPN-backup.zip";
     const url = URL.createObjectURL(await response.blob());
     const link = el("a", { href: url, download: name });
     document.body.append(link);

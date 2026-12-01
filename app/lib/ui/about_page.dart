@@ -83,7 +83,7 @@ class _AboutPageState extends State<AboutPage> {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    const github = 'https://github.com/Amir3M/POL/tree/codex/pol-arman-visual-fork';
+    const github = 'https://github.com/Amir3M/POL';
     return ListView(
       padding: pagePadding(context),
       children: [
@@ -98,9 +98,10 @@ class _AboutPageState extends State<AboutPage> {
               const SizedBox(height: 4),
               Text(l.unofficialNote, style: muted, textAlign: TextAlign.center),
               const SizedBox(height: 4),
-              TextButton(
-                onPressed: () => openLink(context, 'https://github.com/armanlife/arman-vpn-client'),
-                child: const Text('Based on Arman VPN · GPL-3.0'),
+              Text(
+                'Based on Firefox IP Protection by Mozilla.',
+                style: muted,
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
               _Line(label: l.appVersionLabel, value: appVersion),

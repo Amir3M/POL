@@ -1,4 +1,4 @@
-# Arman VPN app
+# AMiR VPN app
 
 The Flutter app: the shared UI for Windows, Linux, macOS, and Android. It holds no
 VPN logic; it is a client of the core's dashboard API on loopback
@@ -42,7 +42,7 @@ native side of the same channel.
   click.
 - Notifications go to the desktop's notification service over D-Bus; a
   click opens the window.
-- Start at sign-in writes `~/.config/autostart/arman-vpn.desktop`.
+- Start at sign-in writes `~/.config/autostart/amir-vpn.desktop`.
 - One copy per user (GtkApplication `com.arman.firefoxvpn`); copies started
   with `--data-dir` run beside it.
 - The core sets GNOME's proxy setting (gsettings `org.gnome.system.proxy`),
@@ -50,7 +50,7 @@ native side of the same channel.
 
 ## Desktop model (macOS)
 
-The same again: `Arman VPN.app` holds `arman-vpn-core` beside its
+In local macOS source builds, `Arman VPN.app` holds `arman-vpn-core` beside its
 executable in `Contents/MacOS`, and `DesktopBridge` in
 `macos/Runner/MainFlutterWindow.swift` is the native side of the channel.
 
@@ -67,10 +67,10 @@ executable in `Contents/MacOS`, and `DesktopBridge` in
 
 The data folder (accounts, settings, logs) on Windows is `user-data` next
 to the app (not `data`, which holds Flutter's own files). The installer puts
-the app by default in `%LOCALAPPDATA%\Programs\Arman VPN`, a folder
+the app by default in `%LOCALAPPDATA%\Programs\AMiR VPN`, a folder
 of the user's own; the first install lets the user choose another folder they
 can write to. A new version replaces the app where it is, keeping
-`user-data`; the portable zip holds an `Arman VPN` folder to unpack over the
+`user-data`; the portable zip holds an `AMiR VPN` folder to unpack over the
 old one. On macOS the
 data is in `~/Library/Application Support/Arman VPN`, on Linux in
 `~/.local/share/arman-vpn`; a file named `portable` next to the app keeps

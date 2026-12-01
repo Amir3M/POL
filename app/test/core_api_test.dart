@@ -199,7 +199,7 @@ void main() {
     test('saves and takes in a backup', () async {
       final file = await api.exportBackup();
       expect(seen['token'], 'secret-token');
-      expect(file.name, 'Arman-VPN-backup-2026-11-06_19-26-03.zip');
+      expect(file.name, 'AMiR-VPN-backup-2026-11-06_19-26-03.zip');
       expect(file.bytes, [0x50, 0x4b, 0x03, 0x04]);
 
       final contents = await api.inspectBackup(file.bytes);

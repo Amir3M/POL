@@ -202,8 +202,12 @@ func TestDashboardLoginProtectsAPI(t *testing.T) {
 	if rec := c.do(http.MethodGet, "/api/status", nil); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("expected a login to be required, got %d", rec.Code)
 	}
-	if rec := c.do(http.MethodGet, "/app/", nil); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Arman VPN") {
-		t.Fatalf("expected the page itself to load without a login, got %d", rec.Code)
+	dashboard := c.do(http.MethodGet, "/app/", nil)
+	if dashboard.Code != http.StatusOK || !strings.Contains(dashboard.Body.String(), "AMiR VPN") {
+		t.Fatalf("expected the AMiR VPN page to load without a login, got %d", dashboard.Code)
+	}
+	if !strings.Contains(dashboard.Body.String(), "https://github.com/Amir3M/POL") {
+		t.Fatal("expected the dashboard repository link to point to AMiR VPN")
 	}
 	if rec := c.do(http.MethodGet, "/app", nil); rec.Code/100 != 3 || rec.Header().Get("Location") != "/app/" {
 		t.Fatalf("expected /app to redirect to /app/, got %d %q", rec.Code, rec.Header().Get("Location"))

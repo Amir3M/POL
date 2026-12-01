@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Installs arman-vpn-core as a systemd service on Linux, from the source
-# tree or from a prebuilt binary. The release's install.sh (at the repository
-# root) runs it with the downloaded binary and keeps it as the arman-vpn
-# command.
+# Installs arman-vpn-core as a systemd service on Linux, from a local
+# source tree or a supplied binary.
 #
 # The program and its data folder live together in INSTALL_DIR (portable
 # layout): INSTALL_DIR/arman-vpn-core and INSTALL_DIR/user-data. Settings and
@@ -15,17 +13,11 @@ SERVICE_USER="${SERVICE_USER:-arman-vpn}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/arman-vpn}"
 BINARY="${BINARY:-}"
 PURGE="${PURGE:-0}"
-# How the help and the messages name this script (install.sh: arman-vpn).
+# How the help and messages name this script.
 SELF="${SELF:-$0}"
 UNIT_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
 BIN_PATH="$INSTALL_DIR/arman-vpn-core"
 DATA_DIR="$INSTALL_DIR/user-data"
-# update runs the release's installer, which downloads the newest core,
-# keeps the data folder (accounts, settings, logins), and replaces this
-# command too; RELEASES_URL/latest leads to the newest release's tag.
-INSTALLER_URL="${INSTALLER_URL:-https://raw.githubusercontent.com/armanlife/arman-vpn-client/main/install.sh}"
-RELEASES_URL="${RELEASES_URL:-https://github.com/armanlife/arman-vpn-client/releases}"
-
 # The command being run, for the messages.
 COMMAND_NAME="${1:-}"
 # The name people type (arman-vpn), not the path.
@@ -52,7 +44,7 @@ Without a command, on a terminal, a menu offers them by number.
 
 Commands:
   install              Install or update the binary and the service, then start it
-  update               Update to the newest release, keeping the accounts and settings
+  update               Show instructions to update from local source or a supplied binary
   uninstall            Remove the service, and this command; on a terminal it asks first
                        and whether to delete $INSTALL_DIR (else PURGE=1 does)
   status               Show the service state and the runtime status file
@@ -76,9 +68,8 @@ Environment:
   SERVICE_NAME, SERVICE_USER
 
 The dashboard is at http://<address>:10820/app/. It opens to other devices only
-with a login (panel, or setup-server, which install.sh runs on a
-new server); without one it answers this machine only, and an SSH tunnel
-(ssh -L 10820:127.0.0.1:10820 host) reaches it.
+with a login (panel or setup-server). With local-only settings, an SSH
+tunnel (ssh -L 10820:127.0.0.1:10820 host) reaches it.
 EOF
 }
 
@@ -100,9 +91,8 @@ build_binary() {
     cp "$BINARY" "$out"
     return
   fi
-  # Installed as the arman-vpn command (install.sh), with no source tree.
   [ -d "$(repo_root)/cmd/arman-vpn-core" ] ||
-    die "no source tree to build from; to update, run: sudo $NAME update"
+    die "use the install script in the corresponding source tree or pass BINARY=path/to/arman-vpn-core"
   command -v go >/dev/null 2>&1 || die "Go is not installed; install Go or pass BINARY=path/to/arman-vpn-core"
   log "building from $(repo_root)"
   (cd "$(repo_root)" && CGO_ENABLED=0 go build -trimpath -o "$out" ./cmd/arman-vpn-core)
@@ -119,7 +109,7 @@ ensure_user() {
 write_unit() {
   cat >"$UNIT_FILE" <<EOF
 [Unit]
-Description=Arman VPN SOCKS5 proxy and dashboard
+Description=AMiR VPN SOCKS5 proxy and dashboard
 After=network-online.target
 Wants=network-online.target
 
@@ -189,65 +179,26 @@ cmd_install() {
   log "dashboard: http://127.0.0.1:10820/app/ (add accounts there, or: sudo $SELF add-account)"
 }
 
-# latest_version: the newest release's version (1.2.3), from where its
-# latest link leads; empty when GitHub cannot be reached.
-latest_version() {
-  local url=""
-  if command -v curl >/dev/null 2>&1; then
-    url="$(curl -fsSI -o /dev/null -w '%{redirect_url}' --connect-timeout 15 --max-time 30 "$RELEASES_URL/latest" 2>/dev/null || true)"
-  elif command -v wget >/dev/null 2>&1; then
-    # wget names the address twice, the second time with " [following]".
-    url="$(wget -S --spider --max-redirect=0 -T 30 "$RELEASES_URL/latest" 2>&1 |
-      sed -n 's/^ *[Ll]ocation: *\([^ ]*\).*/\1/p' | tr -d '\r' | head -n 1 || true)"
-  fi
-  case "$url" in
-    */tag/v*) printf '%s\n' "${url##*/tag/v}" ;;
-  esac
-}
-
-# newer <a> <b>: whether version a (major.minor.patch) is newer than b.
-newer() {
-  [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$1" ]
-}
-
-# cmd_update: the newest release, through its installer, unless the one
-# installed is as new. Failures return: in the menu, errexit is off.
+# The standalone service is maintained from local source or a supplied binary.
 cmd_update() {
-  need_root
-  [ -x "$BIN_PATH" ] || die "not installed; install it with: curl -fsSL $INSTALLER_URL | sudo bash"
-  local current latest script
-  current="$("$BIN_PATH" -version 2>/dev/null || true)"
-  latest="$(latest_version)"
-  if [ -n "$latest" ] && ! newer "$latest" "$current"; then
-    done_ok "Already the newest version ($current)."
-    return 0
-  fi
-  if [ -n "$latest" ]; then
-    printf '  Updating %s to %s\n' "${current:-the installed version}" "$latest"
-  else
-    printf '  GitHub did not say which version is the newest; updating anyway\n'
-  fi
-  # A GitHub address that does not answer is left after a few seconds, not
-  # two minutes (install.sh's fetch).
-  if command -v curl >/dev/null 2>&1; then
-    script="$(curl -fsSL --connect-timeout 15 --retry 3 "$INSTALLER_URL")" || script=""
-  elif command -v wget >/dev/null 2>&1; then
-    script="$(wget -qO- --connect-timeout=15 "$INSTALLER_URL")" || script=""
-  fi
-  [ -n "$script" ] || { done_fail "Could not download the installer: $INSTALLER_URL"; return 1; }
-  local -a vars=(INSTALL_DIR="$INSTALL_DIR" SERVICE_NAME="$SERVICE_NAME" SERVICE_USER="$SERVICE_USER")
-  [ -z "$latest" ] || vars+=(VERSION="v$latest")
-  env "${vars[@]}" bash -c "$script" install.sh server
+  cat <<'HELP'
+Open the corresponding AMiR VPN source archive and follow core/doc/OPERATOR.md.
+From its core directory, run the local install script with the same
+INSTALL_DIR, SERVICE_NAME, and SERVICE_USER used for your service:
+  sudo ./scripts/install-systemd.sh install
+
+To supply an already built core, pass BINARY=path/to/arman-vpn-core.
+The existing data directory is retained.
+HELP
 }
 
 # cmd_uninstall removes the service. On a terminal it asks first, and
-# whether to delete the accounts and settings too (else PURGE=1 does); the
-# arman-vpn command that install.sh made goes with it.
+# whether to delete the accounts and settings too (else PURGE=1 does).
 cmd_uninstall() {
   need_root
   if [ -t 0 ] && [ -t 1 ]; then
     local reply
-    printf '  Remove Arman VPN from this server? [y/N] '
+    printf '  Remove AMiR VPN from this server? [y/N] '
     read -r reply || reply=""
     case "$reply" in [yY]*) ;; *) printf '  Nothing removed.\n'; return 0 ;; esac
     printf '  Delete the accounts and settings too? [y/N] '
@@ -265,9 +216,9 @@ cmd_uninstall() {
     rm -f "$SELF"
   fi
   if [ "$PURGE" = "1" ]; then
-    done_ok "Arman VPN is removed, with its accounts and settings."
+    done_ok "AMiR VPN is removed, with its accounts and settings."
   else
-    done_ok "Arman VPN is removed; its accounts and settings stay in $DATA_DIR."
+    done_ok "AMiR VPN is removed; its accounts and settings stay in $DATA_DIR."
   fi
 }
 
@@ -278,7 +229,7 @@ cmd_status() {
   local active since auto=off
   active="$(systemctl is-active "${SERVICE_NAME}.service" 2>/dev/null || true)"
   [ "$(systemctl is-enabled "${SERVICE_NAME}.service" 2>/dev/null || true)" != enabled ] || auto=on
-  printf '\n  %s%sArman VPN%s\n' "$BOLD" "$FOX" "$OFF"
+  printf '\n  %s%sAMiR VPN%s\n' "$BOLD" "$FOX" "$OFF"
   printf '  %s──────────────────────────────────────────────────────%s\n' "$DIM" "$OFF"
   if [ "$active" = active ]; then
     since="$(systemctl show -p ActiveEnterTimestamp --value "${SERVICE_NAME}.service" 2>/dev/null || true)"
@@ -326,7 +277,7 @@ cmd_panel_info() {
   user="$(dashboard_field username "$cfg")"
   port="${listen##*:}"
   host="${listen%:*}"
-  printf '\n  %s%sArman VPN panel%s\n' "$BOLD" "$FOX" "$OFF"
+  printf '\n  %s%sAMiR VPN panel%s\n' "$BOLD" "$FOX" "$OFF"
   printf '  %s──────────────────────────────────────────────────────%s\n' "$DIM" "$OFF"
   case "$host" in
     127.* | localhost | "[::1]")
@@ -391,7 +342,7 @@ menu() {
   # Back to the menu after each command, until 0.
   while :; do
     cmds=()
-    printf '\n  %s%sArman VPN%s\n' "$BOLD" "$FOX" "$OFF"
+    printf '\n  %s%sAMiR VPN%s\n' "$BOLD" "$FOX" "$OFF"
     printf '%s\n' "$rule"
     menu_state
     printf '%s\n' "$rule"

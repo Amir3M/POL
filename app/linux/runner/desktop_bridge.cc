@@ -68,7 +68,7 @@ struct Indicator {
   }
 };
 
-constexpr const char* kAutostartFile = "arman-vpn.desktop";
+constexpr const char* kAutostartFile = "amir-vpn.desktop";
 
 }  // namespace
 
@@ -286,12 +286,23 @@ static void set_autostart(DesktopBridge* self, bool enabled,
   g_autofree gchar* dir =
       g_build_filename(g_get_user_config_dir(), "autostart", nullptr);
   g_autofree gchar* path = g_build_filename(dir, kAutostartFile, nullptr);
-  // The entry's name before 1.0.9.
+  // Earlier AMiR builds used the upstream filename. Migrate entries
+  // written by AMiR without removing a separate application's entry.
   g_autofree gchar* legacy =
-      g_build_filename(dir, "firefox-vpn-client.desktop", nullptr);
-  g_unlink(legacy);
+      g_build_filename(dir, "arman-vpn.desktop", nullptr);
+  g_autoptr(GKeyFile) legacy_entry = g_key_file_new();
+  g_autofree gchar* legacy_name = nullptr;
+  if (g_key_file_load_from_file(legacy_entry, legacy, G_KEY_FILE_NONE,
+                                nullptr)) {
+    legacy_name =
+        g_key_file_get_string(legacy_entry, "Desktop Entry", "Name", nullptr);
+  }
+  const bool owns_legacy = g_strcmp0(legacy_name, "AMiR VPN") == 0;
   if (!enabled || command[0] == '\0') {
     g_unlink(path);
+    if (owns_legacy) {
+      g_unlink(legacy);
+    }
     return;
   }
   g_mkdir_with_parents(dir, 0700);
@@ -304,7 +315,9 @@ static void set_autostart(DesktopBridge* self, bool enabled,
       "Terminal=false\n"
       "X-GNOME-Autostart-enabled=true\n",
       command, self->app_icon.c_str());
-  g_file_set_contents(path, entry, -1, nullptr);
+  if (g_file_set_contents(path, entry, -1, nullptr) && owns_legacy) {
+    g_unlink(legacy);
+  }
 }
 
 // The program the user picks in the system's open dialog (the desktop's

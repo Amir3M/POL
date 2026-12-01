@@ -15,7 +15,8 @@ namespace {
 constexpr wchar_t kOldExe[] = L"firefox-vpn.exe";
 constexpr wchar_t kNewExe[] = L"arman-vpn.exe";
 constexpr wchar_t kOldShortcut[] = L"Firefox VPN.lnk";
-constexpr wchar_t kNewShortcut[] = L"Arman VPN.lnk";
+constexpr wchar_t kFormerShortcut[] = L"Arman VPN.lnk";
+constexpr wchar_t kNewShortcut[] = L"AMiR VPN.lnk";
 
 // This executable's path, and its folder with a trailing backslash.
 std::wstring SelfPath() {
@@ -76,6 +77,7 @@ void Retarget(const std::wstring& folder, const wchar_t* file,
     return;
   }
   link->SetPath(new_exe.c_str());
+  link->SetDescription(L"AMiR VPN");
   wchar_t icon[MAX_PATH] = {};
   int index = 0;
   if (SUCCEEDED(link->GetIconLocation(icon, MAX_PATH, &index)) &&
@@ -123,12 +125,12 @@ void Migrate() {
   }
   const std::wstring old_exe = FolderOf(self) + kOldExe;
   if (!Exists(old_exe)) return;
-  // Setup's shortcuts, under the new name: stage 1 of the rename (1.0.9)
-  // renamed some of them already.
+  // Migrate applicable shortcuts under either of the former display names.
   for (const KNOWNFOLDERID* id : {&FOLDERID_Programs, &FOLDERID_Desktop}) {
     const std::wstring folder = KnownFolder(*id);
     if (folder.empty()) continue;
     Retarget(folder, kOldShortcut, kNewShortcut, old_exe, self);
+    Retarget(folder, kFormerShortcut, kNewShortcut, old_exe, self);
     Retarget(folder, kNewShortcut, kNewShortcut, old_exe, self);
   }
   // A shortcut pinned to the taskbar keeps its file name, or it would be
@@ -137,6 +139,7 @@ void Migrate() {
   if (!pinned.empty()) {
     const std::wstring taskbar = pinned + L"\\TaskBar";
     Retarget(taskbar, kOldShortcut, kOldShortcut, old_exe, self);
+    Retarget(taskbar, kFormerShortcut, kFormerShortcut, old_exe, self);
     Retarget(taskbar, kNewShortcut, kNewShortcut, old_exe, self);
   }
   // The copy that handed off to this one may still be exiting.

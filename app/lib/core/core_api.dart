@@ -558,8 +558,13 @@ class CoreApi {
       final disposition = res.headers.value('content-disposition') ?? '';
       final name =
           RegExp(r'filename="([^"]+)"').firstMatch(disposition)?.group(1) ??
-          'Arman-VPN-backup.zip';
-      return (name: name, bytes: bytes);
+          'AMiR-VPN-backup.zip';
+      // Older cores use the previous brand in the suggested export name.
+      final displayName = name.replaceFirst(
+        RegExp(r'^Arman-VPN-backup(?=-|\.zip$)'),
+        'AMiR-VPN-backup',
+      );
+      return (name: displayName, bytes: bytes);
     } on SocketException catch (e) {
       throw CoreUnavailable(
         CoreProblem.notAnswering,

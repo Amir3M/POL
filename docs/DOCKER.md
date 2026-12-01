@@ -1,17 +1,19 @@
-# Arman VPN in Docker
+# AMiR VPN core in Docker
 
 The image is the Linux core: a SOCKS5 and HTTP proxy, and the web panel. It runs `arman-vpn-core -plain`. Debian is the image's system. The desktop app is not included.
 
-A release tag `vX.Y.Z` (the same tag as the GitHub release, the version in `app/pubspec.yaml`) publishes the image. The workflow is [`.github/workflows/docker.yml`](../.github/workflows/docker.yml). Tags are `X.Y.Z`, `vX.Y.Z`, `X.Y`, `X`, and `latest`, for `linux/amd64` and `linux/arm64`. The image name is `ghcr.io/<owner>/<repository>`. The examples use `ghcr.io/armanlife/arman-vpn-client`.
+Build a local image from this checkout. GitHub Releases provides the desktop and Android packages.
 
 ## Run
 
 ```bash
+docker build -t amir-vpn-core .
+
 docker run -d --name arman-vpn --restart unless-stopped \
   -p 10820:10820 \
   -p 127.0.0.1:10810:10810 -p 127.0.0.1:10810:10810/udp \
   -v arman-vpn:/var/lib/arman-vpn \
-  ghcr.io/armanlife/arman-vpn-client:latest
+  amir-vpn-core
 
 docker logs arman-vpn
 ```
@@ -47,11 +49,11 @@ or edit `config.json` in the volume and restart the container.
 ## Build
 
 ```bash
-docker build -t arman-vpn .
+docker build -t amir-vpn-core .
 ```
 
 `GO_VERSION` in the Dockerfile is the `go` line of `core/go.mod`. The build stops when they differ.
 
 ```bash
-docker run --rm --entrypoint arman-vpn-core arman-vpn -version
+docker run --rm --entrypoint arman-vpn-core amir-vpn-core -version
 ```
