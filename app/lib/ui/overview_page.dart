@@ -2501,7 +2501,7 @@ class _UpdateNotice extends StatelessWidget {
                   (issue == null
                       ? l.updateAvailable(release.version)
                       : l.updateFailed(release.version)),
-          tooltip: issue,
+          tooltip: issue ?? '',
           problem: issue != null,
           busy: busy,
           action: busy

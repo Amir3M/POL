@@ -307,7 +307,7 @@ Release? amirReleaseFromGitHub(
     signatureUrl: os == 'android' ? '' : downloads[_amirSignature]?.url ?? '',
     downloads: Map.unmodifiable({
       for (final file in files.entries)
-        if (downloads[file.value] case final download?) file.key: download,
+        file.key: ?downloads[file.value],
     }),
     browserDownloadOnly: os == 'android' ||
         !downloads.containsKey(_amirSignature),
