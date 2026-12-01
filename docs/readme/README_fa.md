@@ -1,0 +1,15 @@
+# AMiR VPN
+
+Based on Firefox IP Protection by Mozilla.
+
+[English](../../README.md) · [فارسی](README_fa.md) · [Русский](README_ru.md) · [简体中文](README_zh.md)
+
+| سیستم‌عامل | دانلود آخرین نسخهٔ پایدار |
+| --- | --- |
+| اندروید ۷ به بالا | [APK امضاشده](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-android.apk) |
+| Windows x64 | [نصب‌کننده](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-windows-setup-x64.exe) · [نسخهٔ قابل‌حمل ZIP](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-windows-x64.zip) |
+| Linux x64 | [بستهٔ دبیان و اوبونتو](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-linux-x64.deb) · [آرشیو قابل‌حمل](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-linux-x64.tar.gz) |
+
+برای ورود از حساب موزیلای خودت استفاده کن. سهمیه‌ای که برنامه نشان می‌دهد از همان حساب دریافت می‌شود. از نسخهٔ ۱٫۰٫۴ به بعد، برنامه نسخه‌های پایدار را از همین مخزن می‌گیرد و نصب‌کننده را باز می‌کند. بسته به سیستم‌عامل، ممکن است تأیید نصب یا رمز مدیر لازم باشد. بررسی دستی هم از **About → Check for updates** در دسترس است.
+
+[انتشار پایدار، کد منبع و هش فایل‌ها](https://github.com/Amir3M/POL/releases/latest) · [GNU GPL v3](../../LICENSE)

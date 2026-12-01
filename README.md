@@ -1,2 +1,19 @@
-# POL
-A free, open-source VPN client built on Arman VPN's core and Mozilla's infrastructure, featuring a unique UI. Android-first, with Windows and Linux support planned.
+# AMiR VPN
+
+Based on Firefox IP Protection by Mozilla.
+
+[English](README.md) · [فارسی](docs/readme/README_fa.md) · [Русский](docs/readme/README_ru.md) · [简体中文](docs/readme/README_zh.md)
+
+| Platform | Latest stable downloads |
+| --- | --- |
+| Android 7 or later | [Signed APK](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-android.apk) |
+| Windows x64 | [Installer](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-windows-setup-x64.exe) · [Portable ZIP](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-windows-x64.zip) |
+| Linux x64 | [Debian / Ubuntu package](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-linux-x64.deb) · [Portable archive](https://github.com/Amir3M/POL/releases/latest/download/amir-vpn-linux-x64.tar.gz) |
+
+Sign in with your Mozilla account. The app shows the quota reported for that account.
+
+AMiR VPN checks this repository for stable updates. Version 1.0.4 and later download updates and open the installer. Android may request installation permission. Debian or Ubuntu may request an administrator password. You can also check manually in **About → Check for updates**.
+
+On Debian or Ubuntu, install the downloaded package with `sudo apt install ./amir-vpn-linux-x64.deb`. Launch **AMiR VPN** from the app menu.
+
+[Latest release, source and checksums](https://github.com/Amir3M/POL/releases/latest) · [GNU GPL v3](LICENSE)
