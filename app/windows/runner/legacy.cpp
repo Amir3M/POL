@@ -14,6 +14,7 @@ namespace {
 
 constexpr wchar_t kOldExe[] = L"firefox-vpn.exe";
 constexpr wchar_t kNewExe[] = L"arman-vpn.exe";
+constexpr wchar_t kPortableLauncher[] = L"AMiR VPN.exe";
 constexpr wchar_t kOldShortcut[] = L"Firefox VPN.lnk";
 constexpr wchar_t kFormerShortcut[] = L"Arman VPN.lnk";
 constexpr wchar_t kNewShortcut[] = L"AMiR VPN.lnk";
@@ -95,8 +96,10 @@ void Retarget(const std::wstring& folder, const wchar_t* file,
 
 bool HandOff(const std::wstring& command_line) {
   const std::wstring self = SelfPath();
-  if (::CompareStringOrdinal(NameOf(self).c_str(), -1, kOldExe, -1, TRUE) !=
-      CSTR_EQUAL) {
+  const std::wstring name = NameOf(self);
+  if (::CompareStringOrdinal(name.c_str(), -1, kOldExe, -1, TRUE) != CSTR_EQUAL &&
+      ::CompareStringOrdinal(name.c_str(), -1, kPortableLauncher, -1, TRUE) !=
+          CSTR_EQUAL) {
     return false;
   }
   const std::wstring folder = FolderOf(self);

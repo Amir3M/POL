@@ -16,4 +16,6 @@ AMiR VPN checks this repository for stable updates. Version 1.0.4 and later down
 
 On Debian or Ubuntu, install the downloaded package with `sudo apt install ./amir-vpn-linux-x64.deb`. Launch **AMiR VPN** from the app menu.
 
+For the portable builds, extract the archive and open `AMiR VPN.exe` on Windows or run `./amir-vpn` on Linux from the extracted folder.
+
 [Latest release, source and checksums](https://github.com/Amir3M/POL/releases/latest) · [GNU GPL v3](LICENSE)

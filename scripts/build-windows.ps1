@@ -100,6 +100,8 @@ Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $app | Out-Null
 Get-ChildItem $out -Force | Where-Object { $_.Name -notin 'user-data', 'portable' } | Copy-Item -Destination $app -Recurse
 try {
+    # The branded portable launcher delegates to the canonical executable.
+    Copy-Item "$app\arman-vpn.exe" "$app\AMiR VPN.exe"
     # The zip also carries the app and the core under their names before
     # 1.0.9, which the update of those versions checks for and starts: a
     # copy of the app, which starts the one under the new name, and an
@@ -108,7 +110,7 @@ try {
     New-Item -ItemType File "$app\core\firefox-vpn-core.exe" | Out-Null
     $zip = "$root\dist\Arman-VPN-$version-Windows-x64.zip"
     Compress-Archive -Path $app -DestinationPath $zip -CompressionLevel Optimal -Force
-    Remove-Item "$app\firefox-vpn.exe", "$app\core\firefox-vpn-core.exe"
+    Remove-Item "$app\AMiR VPN.exe", "$app\firefox-vpn.exe", "$app\core\firefox-vpn-core.exe"
 
     $setupName = "Arman-VPN-$version-Windows-Setup-x64"
     & $iscc /Q "/DAppVersion=$version" "/DSourceDir=$app" "/DOutputDir=$root\dist" "/DOutputName=$setupName" "$root\app\windows\installer\arman-vpn.iss"

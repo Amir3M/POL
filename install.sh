@@ -15,7 +15,7 @@ For Debian and Ubuntu, install the downloaded package:
   sudo apt install ./amir-vpn-linux-x64.deb
 
 For the portable build, extract amir-vpn-linux-x64.tar.gz and run
-./arman-vpn inside the amir-vpn directory.
+./amir-vpn inside the amir-vpn directory.
 HELP
     ;;
   server)

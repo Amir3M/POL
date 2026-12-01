@@ -213,7 +213,7 @@ jobs:
           } finally {
             Remove-Item -LiteralPath $keyFile -Force
           }
-      - name: Verify the packaged Windows tray icon
+      - name: Verify the packaged Windows tray icon and portable launcher
         shell: pwsh
         env:
           VERSION: ${{ needs.plan.outputs.version }}
@@ -223,6 +223,18 @@ jobs:
           if ((Get-FileHash -LiteralPath $bundle).Hash -ne $source) {
             throw 'The packaged Windows tray icon differs from the AMiR icon'
           }
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "dist/Arman-VPN-$env:VERSION-Windows-x64.zip").Path)
+          try {
+            $launchers = @($zip.Entries | Where-Object {
+              $_.FullName.Replace([char]92, [char]47) -in 'AMiR VPN/AMiR VPN.exe', 'AMiR VPN/arman-vpn.exe'
+            })
+            if ($launchers.Count -ne 2) { throw 'The portable ZIP is missing an executable' }
+            $hashes = foreach ($launcher in $launchers) {
+              $stream = $launcher.Open()
+              try { (Get-FileHash -InputStream $stream).Hash } finally { $stream.Dispose() }
+            }
+            if ($hashes[0] -ne $hashes[1]) { throw 'The portable launcher differs from the app executable' }
+          } finally { $zip.Dispose() }
       - name: Name release files
         shell: pwsh
         run: |
@@ -316,6 +328,11 @@ jobs:
             xvfb-run -a -s '-screen 0 1920x1600x24 +extension GLX' \
               bash scripts/smoke-linux-window.sh /usr/bin/amir-vpn linux-smoke "$scale"
           done
+      - name: Start the Linux portable app from its branded launcher
+        if: needs.plan.outputs.build == 'true'
+        run: |
+          xvfb-run -a -s '-screen 0 1920x1600x24 +extension GLX' \
+            bash scripts/smoke-linux-window.sh out/amir-vpn-linux-x64.tar.gz linux-smoke/portable 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

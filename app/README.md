@@ -71,7 +71,8 @@ the app by default in `%LOCALAPPDATA%\Programs\AMiR VPN`, a folder
 of the user's own; the first install lets the user choose another folder they
 can write to. A new version replaces the app where it is, keeping
 `user-data`; the portable zip holds an `AMiR VPN` folder to unpack over the
-old one. On macOS the
+old one. Start the extracted portable build with `AMiR VPN.exe` on Windows
+or `./amir-vpn` on Linux. On macOS the
 data is in `~/Library/Application Support/Arman VPN`, on Linux in
 `~/.local/share/arman-vpn`; a file named `portable` next to the app keeps
 it in `user-data` beside it there too.

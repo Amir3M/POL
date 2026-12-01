@@ -89,6 +89,8 @@ if [ -n "$public" ]; then
     go run ./tools/sign -verify "$public" "$app/core/arman-vpn-tun")
 fi
 install -m 0644 "$root/LICENSE" "$app/LICENSE"
+# Keep the real executable path for portable updates and relaunch.
+ln -s arman-vpn "$app/amir-vpn"
 # Links under the app's and the core's names before 1.0.9, which the update
 # of those versions checks for and starts; the app removes them
 # (core/internal/update/legacy_linux.go).

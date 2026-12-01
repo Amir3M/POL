@@ -19,7 +19,8 @@ mkdir -p "$screenshots" "$scratch/profile"
 printf '%s\n' '{"theme":"light","language":"en"}' > "$scratch/profile/app-settings.json"
 if [[ "$app" == *.tar.gz ]]; then
   tar -xzf "$app" -C "$scratch"
-  app="$scratch/amir-vpn/arman-vpn"
+  app="$scratch/amir-vpn/amir-vpn"
+  test "$(readlink "$app")" = arman-vpn
 fi
 openbox >"$screenshots/openbox-$scale.log" 2>&1 &
 wm_pid=$!
