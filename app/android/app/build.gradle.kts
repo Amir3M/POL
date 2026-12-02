@@ -28,6 +28,8 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // The pinned WARP executable is already stripped and runs as a child process.
+            keepDebugSymbols += "**/libaether.so"
         }
     }
 

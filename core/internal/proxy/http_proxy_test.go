@@ -97,7 +97,7 @@ func TestHTTPProxyForwardsPlainRequests(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusProxyAuthRequired || !strings.Contains(resp.Header.Get("Proxy-Authenticate"), "Basic") {
+	if resp.StatusCode != http.StatusProxyAuthRequired || resp.Header.Get("Proxy-Authenticate") != `Basic realm="AMiR VPN"` {
 		t.Fatalf("without a login: %s %v", resp.Status, resp.Header)
 	}
 

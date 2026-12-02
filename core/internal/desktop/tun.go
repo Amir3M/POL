@@ -17,6 +17,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/service"
 	"github.com/armanlife/arman-vpn-client/core/internal/tunapi"
 	"github.com/armanlife/arman-vpn-client/core/internal/version"
+	"github.com/armanlife/arman-vpn-client/core/internal/warp"
 )
 
 // The TUN mode in the app's core process. While the daemon wants a TUN
@@ -168,11 +169,15 @@ func (t *tunSync) run(ctx context.Context) {
 }
 
 // tunPrograms are the programs that skip the VPN, as the service takes
-// them.
+// them, and the WARP engine: it is the core's way out when WARP is on, and
+// its own connections through the TUN would loop back into it.
 func tunPrograms(programs []config.TunProgram) []tunapi.Program {
-	out := make([]tunapi.Program, 0, len(programs))
+	out := make([]tunapi.Program, 0, len(programs)+1)
 	for _, p := range programs {
 		out = append(out, tunapi.Program{Name: p.Name, UDPOnly: p.UDPOnly})
+	}
+	if bin, ok := warp.Binary(); ok {
+		out = append(out, tunapi.Program{Name: filepath.Base(bin)})
 	}
 	return out
 }

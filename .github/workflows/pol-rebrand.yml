@@ -72,7 +72,7 @@ jobs:
           java-version: 21
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.0
+          flutter-version: 3.50.1
           channel: stable
           cache: true
       - name: Test Go
@@ -87,6 +87,36 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+      - name: Fetch the pinned WARP engines and platform notices
+        uses: ./.github/actions/warp-engine
+        with:
+          platforms: >-
+            android-arm64-v8a.tar.gz=android-arm64-v8a android-armeabi-v7a.tar.gz=android-armeabi-v7a
+            android-x86_64.tar.gz=android-x86_64 windows-x86_64.zip=windows-x64 linux-x86_64.tar.gz=linux-amd64
+      - name: Stage the Android WARP engines
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            engine="third_party/aether/android-$abi/aether"
+            case "$abi" in
+              arm64-v8a) machine=AArch64 ;;
+              armeabi-v7a) machine=ARM ;;
+              x86_64) machine='Advanced Micro Devices X86-64' ;;
+            esac
+            readelf -h "$engine" > "$RUNNER_TEMP/aether-$abi.header"
+            grep -E "Machine:[[:space:]]+$machine$" "$RUNNER_TEMP/aether-$abi.header"
+            readelf -lW "$engine" > "$RUNNER_TEMP/aether-$abi.segments"
+            grep -F 'Requesting program interpreter: /system/bin/linker' "$RUNNER_TEMP/aether-$abi.segments"
+            readelf -d "$engine" > "$RUNNER_TEMP/aether-$abi.elf"
+            if grep -F 'Shared library: [libc++_shared.so]' "$RUNNER_TEMP/aether-$abi.elf"; then
+              echo "::error::WARP engine for $abi requires an unbundled C++ runtime"
+              exit 1
+            fi
+            install -D -m 0755 "$engine" "app/android/app/src/main/jniLibs/$abi/libaether.so"
+            for notice in aether-LICENSE.txt THIRD-PARTY-NOTICES.txt; do
+              install -D -m 0644 "third_party/aether/android-$abi/LICENSES/$notice" \
+                "app/android/app/src/main/assets/aether-notices/$abi/$notice"
+            done
+          done
       - name: Install Android tooling and bind the core
         run: |
           ndk="$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/android/app/build.gradle.kts)"
@@ -124,6 +154,13 @@ jobs:
           build="$(awk '/^version:/ {split($2, version, "+"); print version[2]}' app/pubspec.yaml)"
           grep -F "package: name='com.polvpn.app.debug' versionCode='$build' versionName='$v'" <<< "$badging"
           grep -Fx "application-label:'AMiR VPN'" <<< "$badging"
+          grep -Fx "sdkVersion:'24'" <<< "$badging"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -p "$apk" "lib/$abi/libaether.so" | cmp - "third_party/aether/android-$abi/aether"
+            for notice in aether-LICENSE.txt THIRD-PARTY-NOTICES.txt; do
+              unzip -p "$apk" "assets/aether-notices/$abi/$notice" | cmp - "third_party/aether/android-$abi/LICENSES/$notice"
+            done
+          done
           manifest="$("$build_tools/aapt" dump xmltree "$apk" AndroidManifest.xml)"
           grep -F 'android.net.VpnService' <<< "$manifest"
           (cd out && sha256sum pol-vpn-release.apk > pol-vpn-release.apk.sha256)
@@ -153,6 +190,17 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo udevadm settle
           test -r /dev/kvm && test -w /dev/kvm
+      - name: Verify the signed APK installs on Android 13
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          avd-name: amir-android13-install
+          disable-animations: true
+          script: |
+            adb install out/amir-vpn-android.apk
+            adb shell pm path com.polvpn.app.debug | grep -F 'base.apk'
       - name: Run the signed release APK and capture Android screenshots
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -161,7 +209,13 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 scripts/smoke-android-home.py out/amir-vpn-android.apk android-smoke
+          script: |
+            python3 scripts/smoke-android-home.py out/amir-vpn-android.apk android-smoke
+            adb push third_party/aether/android-x86_64/aether /data/local/tmp/amir-aether
+            adb shell chmod 700 /data/local/tmp/amir-aether
+            adb shell /data/local/tmp/amir-aether help > android-smoke/warp-engine-help.txt
+            grep -F 'Usage:' android-smoke/warp-engine-help.txt
+            adb shell rm -f /data/local/tmp/amir-aether
       - name: Save Android screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -196,9 +250,13 @@ jobs:
         run: go test -tags "e2e with_gvisor" -run '^TestWindowsNetworkIdentity$' -v -count=1 -timeout 4m ./internal/tunservice
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.0
+          flutter-version: 3.50.1
           channel: stable
           cache: true
+      - name: Fetch the Windows WARP engine
+        uses: ./.github/actions/warp-engine
+        with:
+          platforms: windows-x86_64.zip=windows-x64
       - name: Install Inno Setup
         run: choco upgrade innosetup -y --no-progress
       - name: Derive the AMiR desktop update signing key
@@ -237,6 +295,14 @@ jobs:
               try { (Get-FileHash -InputStream $stream).Hash } finally { $stream.Dispose() }
             }
             if ($hashes[0] -ne $hashes[1]) { throw 'The portable launcher differs from the app executable' }
+            $engine = $zip.Entries | Where-Object { $_.FullName.Replace([char]92, [char]47) -ceq 'AMiR VPN/core/aether.exe' }
+            if (-not $engine) { throw 'The portable ZIP is missing the WARP engine' }
+            $stream = $engine.Open()
+            try { $zipHash = (Get-FileHash -InputStream $stream).Hash } finally { $stream.Dispose() }
+            $pinned = (Get-FileHash 'third_party/aether/windows-x64/aether.exe').Hash
+            if ($zipHash -ne $pinned) { throw 'Packaged WARP engine differs from the pinned build' }
+            $help = & "dist/Arman-VPN-$env:VERSION/core/aether.exe" help 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0 -or $help -notmatch 'Usage:') { throw 'The Windows WARP engine could not start' }
           } finally { $zip.Dispose() }
       - name: Name release files
         shell: pwsh
@@ -283,6 +349,15 @@ jobs:
           KEYSTORE: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_BASE64 }}
           PASSWORD: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_PASSWORD }}
         run: java scripts/DeriveDesktopUpdateKey.java
+      - name: Exercise automatic failover and bidirectional traffic on loopback
+        if: needs.plan.outputs.build == 'true'
+        working-directory: core
+        run: go test -count=1 -v -run '^TestWarpFallbackCarriesLoopbackTraffic$' ./internal/service
+      - name: Fetch the Linux WARP engine
+        if: needs.plan.outputs.build == 'true'
+        uses: ./.github/actions/warp-engine
+        with:
+          platforms: linux-x86_64.tar.gz=linux-amd64
       - name: Build Linux client
         if: needs.plan.outputs.build == 'true'
         run: |
@@ -298,6 +373,14 @@ jobs:
         run: |
           tar -xOf out/amir-vpn-linux-x64.tar.gz amir-vpn/data/flutter_assets/assets/tray/off.png |
             cmp - app/assets/tray/off.png
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          tar -xzf out/amir-vpn-linux-x64.tar.gz -C "$scratch" amir-vpn/core/aether
+          engine="$scratch/amir-vpn/core/aether"
+          test -x "$engine"
+          cmp "$engine" third_party/aether/linux-amd64/aether
+          "$engine" help > "$RUNNER_TEMP/portable-warp-help.txt" 2>&1
+          grep -F 'Usage:' "$RUNNER_TEMP/portable-warp-help.txt"
       - name: Fetch and verify the published Linux archive
         if: needs.plan.outputs.deb_backfill == 'true'
         env:
@@ -319,6 +402,14 @@ jobs:
           test -x /usr/lib/amir-vpn/install-update
           bash -n /usr/lib/amir-vpn/install-update
           dpkg-query -S /usr/lib/amir-vpn/install-update
+      - name: Run the installed Debian WARP engine
+        if: needs.plan.outputs.build == 'true'
+        run: |
+          engine=/usr/lib/amir-vpn/core/aether
+          test -x "$engine"
+          cmp "$engine" third_party/aether/linux-amd64/aether
+          "$engine" help > "$RUNNER_TEMP/aether-help.txt" 2>&1
+          grep -F 'Usage:' "$RUNNER_TEMP/aether-help.txt"
       - name: Verify the installed Debian update key
         if: needs.plan.outputs.build == 'true'
         run: |
@@ -370,6 +461,8 @@ jobs:
           pattern: amir-vpn-*
           merge-multiple: true
           path: release
+      - name: Package the pinned WARP engine source
+        run: bash scripts/package-warp-source.sh "$GITHUB_WORKSPACE/release/amir-vpn-warp-source.tar.gz"
       - name: Verify and checksum release files
         working-directory: release
         env:
@@ -380,7 +473,8 @@ jobs:
           printf '# AMiR VPN version: %s\n' "$VERSION" > SHA256SUMS.txt
           sha256sum amir-vpn-android.apk amir-vpn-windows-x64.zip \
             amir-vpn-windows-setup-x64.exe amir-vpn-linux-x64.tar.gz \
-            amir-vpn-linux-x64.deb amir-vpn-source.tar.gz amir-vpn-notices.tar.gz >> SHA256SUMS.txt
+            amir-vpn-linux-x64.deb amir-vpn-source.tar.gz amir-vpn-warp-source.tar.gz \
+            amir-vpn-notices.tar.gz >> SHA256SUMS.txt
       - name: Derive the AMiR desktop update signing key
         env:
           KEYSTORE: ${{ secrets.POL_ANDROID_DEBUG_KEYSTORE_BASE64 }}
@@ -436,8 +530,13 @@ jobs:
               printf '%s\n' \
                 '- Windows shows AMiR VPN for TUN connections in the system network panel.' \
                 '- After updating, reconnect and approve the Windows prompt if asked to install the AMiR VPN tunnel service.' ''
+            elif [[ "$VERSION" == 1.0.7 ]]; then
+              printf '%s\n' \
+                '- Added optional Cloudflare WARP through Aether on Android, Windows, and Linux.' \
+                '- Linux downloads include the Debian package and portable x64 archive, both with the WARP helper.' ''
+
             fi
-            printf 'Source, notices, and signed checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.\n'
+            printf 'AMiR VPN is distributed under GPL-3.0. The Aether WARP engine is distributed under AGPL-3.0. Both source archives, dependency notices and signed checksums accompany the downloads. Live service connectivity is unverified.\n'
           } > "$RUNNER_TEMP/amir-release-notes.md"
           gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" \
             --verify-tag --latest --title "AMiR VPN $VERSION" \

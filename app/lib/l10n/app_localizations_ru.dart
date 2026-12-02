@@ -1006,7 +1006,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get upstreamProxyOn => 'Вышестоящий прокси включён';
 
   @override
-  String get upstreamProxyAddress => 'Адрес прокси SOCKS5';
+  String get upstreamProxyAddress => 'Адрес прокси';
 
   @override
   String get upstreamProxyPort => 'Порт';
@@ -1790,4 +1790,110 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'Проверка завершилась до получения полного результата.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'Когда ваша сеть блокирует Mozilla, подключение идёт через WARP от Cloudflare.';
+
+  @override
+  String get warpUnavailable => 'WARP не входит в эту версию.';
+
+  @override
+  String get warpServer => 'Сервер WARP';
+
+  @override
+  String get warpSitesSee => 'Сайты видят';
+
+  @override
+  String get warpLog => 'Журнал WARP';
+
+  @override
+  String get warpHelped => 'Подключено через WARP';
+
+  @override
+  String get warpNetwork => 'Ваша сеть';
+
+  @override
+  String get warpTest => 'Проверить WARP';
+
+  @override
+  String get warpTesting => 'Проверка…';
+
+  @override
+  String get warpTestFailed => 'Не сработало';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'Собственный выход WARP';
+
+  @override
+  String get warpLogCopy => 'Скопировать журнал';
+
+  @override
+  String get warpLogClear => 'Очистить журнал';
+
+  @override
+  String get warpPath => 'Путь подключения';
+
+  @override
+  String get warpOnlyWarnTitle => 'Использовать только WARP?';
+
+  @override
+  String get warpOnlyWarn =>
+      'Mozilla не будет использоваться, все подключения пойдут через WARP. Вы уверены?';
+
+  @override
+  String get warpOnlyConfirm => 'Включить';
+
+  @override
+  String get failWarp => 'WARP ищет путь для подключения. Подождите.';
+
+  @override
+  String get upstreamProxyTest => 'Проверить';
+
+  @override
+  String get upstreamProxyWorks => 'Прокси работает';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'Через этот прокси ответ не пришёл. Проверьте адрес, порт и логин.';
+
+  @override
+  String get warpMode => 'Режим WARP';
+
+  @override
+  String get warpModeAuto => 'Автоматически';
+
+  @override
+  String get warpModeAutoHint =>
+      'Сначала подключается к Mozilla напрямую, а если не выходит — через WARP.';
+
+  @override
+  String get warpModeAlways => 'Всегда через WARP';
+
+  @override
+  String get warpModeAlwaysHint =>
+      'Подключение к Mozilla всегда идёт через WARP.';
+
+  @override
+  String get warpModeOnly => 'Только WARP';
+
+  @override
+  String get warpModeOnlyHint =>
+      'Mozilla не используется, всё идёт через WARP.';
+
+  @override
+  String get warpModeOff => 'Выключено';
+
+  @override
+  String get warpModeOffHint => 'WARP не используется.';
+
+  @override
+  String get failWarpGaveUp =>
+      'WARP не удалось подключиться. Попробуйте ещё раз.';
 }

@@ -24,6 +24,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/securefile"
 	"github.com/armanlife/arman-vpn-client/core/internal/service"
 	"github.com/armanlife/arman-vpn-client/core/internal/tun"
+	"github.com/armanlife/arman-vpn-client/core/internal/warp"
 )
 
 var (
@@ -67,6 +68,24 @@ const tunMaxSessions = 3000
 // Start runs the daemon with its data in dataDir (created when missing),
 // with the proxy on or off (SetOn). It returns once the daemon is started;
 // Run continues in the background.
+// SetTimeZone sets the core's local time to the phone's: Go on Android does
+// not read the phone's time zone and keeps UTC, so a day (the data usage,
+// the logs) would start at UTC midnight (03:30 in Tehran). name is the IANA
+// zone (Asia/Tehran), found in Android's own time zone data; offsetSeconds,
+// the zone's offset now, stands in when it is not there.
+func SetTimeZone(name string, offsetSeconds int32) {
+	if loc, err := time.LoadLocation(name); err == nil {
+		time.Local = loc
+		return
+	}
+	time.Local = time.FixedZone(name, int(offsetSeconds))
+}
+
+// SetWarpEngine tells the core where the WARP engine is: the app's native
+// library folder's libaether.so. Called before Start; an empty path, or a
+// file that is not there, leaves WARP unavailable.
+func SetWarpEngine(path string) { warp.SetBinary(path) }
+
 func Start(dataDir string, on bool) error {
 	mu.Lock()
 	defer mu.Unlock()

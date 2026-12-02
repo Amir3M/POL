@@ -17,6 +17,10 @@ const (
 	pingReuseAge = 30 * time.Minute
 )
 
+// errPingWarpOnly: through WARP alone no location is used, so none is
+// measured (its pass is a placeholder, and the test would only cross WARP).
+var errPingWarpOnly = errors.New("through WARP alone no location of Mozilla's is used, so none is measured")
+
 // errPingNeedsProxy reports a latency measurement without a running proxy.
 var errPingNeedsProxy = errors.New("start the proxy first: latency is measured through the tunnel with the active account's proxy pass")
 
@@ -39,6 +43,9 @@ type PingProgress struct {
 // fresh measures every location, as a person asking for it expects; without
 // it a location that was slow lately keeps its last figure (slowPingSkip).
 func (d *Daemon) PingAll(ctx context.Context, codes []string, fresh bool, progress PingProgress) ([]proxy.LocationPing, time.Time, error) {
+	if warpOnly(d.config().Network) {
+		return nil, time.Time{}, errPingWarpOnly
+	}
 	engine := d.currentEngine()
 	if engine == nil {
 		token, err := d.offPass(ctx)

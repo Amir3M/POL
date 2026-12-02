@@ -1001,7 +1001,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get upstreamProxyOn => 'Üst proxy açık';
 
   @override
-  String get upstreamProxyAddress => 'SOCKS5 proxy adresi';
+  String get upstreamProxyAddress => 'Proxy adresi';
 
   @override
   String get upstreamProxyPort => 'Port';
@@ -1782,4 +1782,109 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get relayTestInterrupted => 'Test, tam sonuç alınmadan sona erdi.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'Ağınız Mozilla\'yı engellediğinde bağlantı Cloudflare\'in WARP\'ı üzerinden geçer.';
+
+  @override
+  String get warpUnavailable => 'WARP bu sürümde yok.';
+
+  @override
+  String get warpServer => 'WARP sunucusu';
+
+  @override
+  String get warpSitesSee => 'Sitelerin gördüğü';
+
+  @override
+  String get warpLog => 'WARP günlüğü';
+
+  @override
+  String get warpHelped => 'WARP ile bağlandı';
+
+  @override
+  String get warpNetwork => 'Ağınız';
+
+  @override
+  String get warpTest => 'WARP\'ı test et';
+
+  @override
+  String get warpTesting => 'Test ediliyor…';
+
+  @override
+  String get warpTestFailed => 'Çalışmadı';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'WARP\'ın kendi çıkışı';
+
+  @override
+  String get warpLogCopy => 'Günlüğü kopyala';
+
+  @override
+  String get warpLogClear => 'Günlüğü temizle';
+
+  @override
+  String get warpPath => 'Bağlantı yolu';
+
+  @override
+  String get warpOnlyWarnTitle => 'Yalnızca WARP kullanılsın mı?';
+
+  @override
+  String get warpOnlyWarn =>
+      'Mozilla kullanılmayacak ve tüm bağlantılar WARP üzerinden gidecek. Emin misiniz?';
+
+  @override
+  String get warpOnlyConfirm => 'Aç';
+
+  @override
+  String get failWarp => 'WARP bağlanmak için bir yol arıyor. Lütfen bekleyin.';
+
+  @override
+  String get upstreamProxyTest => 'Test et';
+
+  @override
+  String get upstreamProxyWorks => 'Proxy çalışıyor';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'Bu proxy üzerinden yanıt gelmedi. Adresi, portu ve giriş bilgilerini kontrol edin.';
+
+  @override
+  String get warpMode => 'WARP modu';
+
+  @override
+  String get warpModeAuto => 'Otomatik';
+
+  @override
+  String get warpModeAutoHint =>
+      'Önce Mozilla\'ya doğrudan bağlanır, olmazsa WARP üzerinden.';
+
+  @override
+  String get warpModeAlways => 'Her zaman WARP üzerinden';
+
+  @override
+  String get warpModeAlwaysHint =>
+      'Mozilla\'ya bağlantı her zaman WARP üzerinden geçer.';
+
+  @override
+  String get warpModeOnly => 'Yalnızca WARP';
+
+  @override
+  String get warpModeOnlyHint =>
+      'Mozilla atlanır ve her şey WARP üzerinden gider.';
+
+  @override
+  String get warpModeOff => 'Kapalı';
+
+  @override
+  String get warpModeOffHint => 'WARP kullanılmaz.';
+
+  @override
+  String get failWarpGaveUp => 'WARP bağlanamadı. Tekrar deneyin.';
 }

@@ -1295,6 +1295,7 @@ void main() {
         'Routing',
         'DNS',
         'If Mozilla is blocked',
+        'WARP',
         'Relay server',
         'TLS fragmentation',
         'Upstream proxy',
@@ -1454,7 +1455,7 @@ void main() {
     expect(texts(0), 'General, General, Connection, Routing, DNS');
     expect(
       texts(1),
-      'If Mozilla is blocked, Relay server, TLS fragmentation, '
+      'If Mozilla is blocked, WARP, Relay server, TLS fragmentation, '
       'Upstream proxy',
     );
     expect(texts(2), 'App, Advanced, Logs');
@@ -1938,7 +1939,7 @@ void main() {
     await tester.tap(find.text('Upstream proxy'));
     await tester.pumpAndSettle();
 
-    final address = find.widgetWithText(TextField, 'SOCKS5 proxy address');
+    final address = find.widgetWithText(TextField, 'Proxy address');
     final port = find.widgetWithText(TextField, 'Port');
     final username = find.widgetWithText(TextField, 'Proxy username');
     final password = find.widgetWithText(TextField, 'Proxy password');
@@ -2013,6 +2014,9 @@ void main() {
     expect(network()['upstream_proxy'], '[2001:db8::1]:1080');
     expect(text(address), '2001:db8::1');
     expect(text(port), '1080');
+
+    // The kind is found out by the core: none is named.
+    expect(network()['upstream_proxy_type'], '');
 
     // Empty again: directly.
     await enter(address, '');
@@ -2090,7 +2094,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('پروکسی بالادستی'));
       await tester.pumpAndSettle();
-      final address = find.widgetWithText(TextField, 'آدرس پروکسی SOCKS5');
+      final address = find.widgetWithText(TextField, 'آدرس پروکسی');
       final port = find.widgetWithText(TextField, 'پورت');
       expect(tester.getCenter(address).dx, lessThan(tester.getCenter(port).dx));
       for (final field in [address, port]) {
@@ -2168,7 +2172,7 @@ void main() {
     await tester.tap(mark);
     await tester.pumpAndSettle();
     expect(
-      find.widgetWithText(TextField, 'SOCKS5 proxy address'),
+      find.widgetWithText(TextField, 'Proxy address'),
       findsOneWidget,
     );
 
@@ -2430,6 +2434,12 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Listen on'), findsNothing);
+    // The saved notice at the bottom goes first: Advanced, the list's last
+    // row, sits under it.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Advanced'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Advanced'));
     await tester.pumpAndSettle();
     // Only the computer's app port and web dashboard.
@@ -3191,6 +3201,48 @@ void main() {
       expect(find.text('Download'), findsOneWidget);
       expect(find.text('Update'), findsNothing);
       await done(tester, core);
+    });
+
+    testWidgets('a closed update notice comes back after three days', (
+      tester,
+    ) async {
+      final (_, core, settings) = await pumpUpdates(
+        tester,
+        found: const Release('9.9.9', page),
+      );
+      expect(find.text('Version 9.9.9 is available.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Dismiss'));
+      await tester.pump();
+      expect(find.text('Version 9.9.9 is available.'), findsNothing);
+      expect(settings.dismissedUpdate, '9.9.9');
+      expect(settings.dismissedUpdateAt, isNotNull);
+
+      // Three days later the same version reminds again.
+      settings.update(
+        dismissedUpdateAt: DateTime.now().subtract(
+          AppSettings.updateNoticeSnooze + const Duration(minutes: 1),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Version 9.9.9 is available.'), findsOneWidget);
+
+      // Closed again; a newer version shows at once.
+      await tester.tap(find.byTooltip('Dismiss'));
+      await tester.pump();
+      expect(find.text('Version 9.9.9 is available.'), findsNothing);
+      Updates.available.value = const Release('9.9.10', page);
+      await tester.pump();
+      expect(find.text('Version 9.9.10 is available.'), findsOneWidget);
+      await done(tester, core);
+    });
+
+    test('a notice closed before this version kept no time and shows', () {
+      final s = AppSettings()..dismissedUpdate = '9.9.9';
+      expect(s.updateNoticeHidden('9.9.9', false), isFalse);
+      s.dismissedUpdateAt = DateTime.now();
+      expect(s.updateNoticeHidden('9.9.9', false), isTrue);
+      expect(s.updateNoticeHidden('9.9.9', true), isFalse);
+      expect(s.updateNoticeHidden('9.9.10', false), isFalse);
     });
 
     testWidgets(

@@ -363,6 +363,10 @@ class _DesktopHome extends StatelessWidget {
     final failure = failing ? failureText(l, proxy, test) : null;
     // The last connect was given up: why, until the next one.
     final gaveUp = !on && status.connectFailure.isNotEmpty;
+    // WARP still looking is a wait; a connect through it that was given
+    // up is said as such.
+    final warpWait = !noNetwork && failure?.code == Failure.warp;
+    final warpBusy = on && !noNetwork && status.warpSearching;
     final connected = on && _running && !confirming;
     final accent = _accent(p);
     final ip = !showIp
@@ -442,6 +446,15 @@ class _DesktopHome extends StatelessWidget {
                 ),
             ],
           )
+        else if (warpBusy)
+          // WARP coming up, or looking for a new tunnel: a wait, said
+          // before any test fails.
+          _ProblemBox(
+            text: l.failWarp,
+            color: warpOrange,
+            icon: Icons.hourglass_top_rounded,
+            tooltip: '',
+          )
         else if (failing || noNetwork || gaveUp)
           // Not connecting stands out from the ordinary hints.
           _ProblemBox(
@@ -449,9 +462,14 @@ class _DesktopHome extends StatelessWidget {
                 ? l.noNetwork
                 : failure != null
                 ? failure.text
+                : status.connectFailure == Failure.warp
+                ? l.failWarpGaveUp
                 : failureCodeText(l, status.connectFailure),
-            color: p.error,
-            icon: Icons.error_outline_rounded,
+            // WARP still looking for a way through is a wait, not an error.
+            color: warpWait ? warpOrange : p.error,
+            icon: warpWait
+                ? Icons.hourglass_top_rounded
+                : Icons.error_outline_rounded,
             tooltip: noNetwork ? '' : failure?.detail ?? '',
           )
         else
@@ -1116,6 +1134,10 @@ class _PhoneHome extends StatelessWidget {
     final failure = failing ? failureText(l, proxy, test) : null;
     // The last connect was given up: why, until the next one.
     final gaveUp = !on && status.connectFailure.isNotEmpty;
+    // WARP still looking is a wait; a connect through it that was given
+    // up is said as such.
+    final warpWait = !noNetwork && failure?.code == Failure.warp;
+    final warpBusy = on && !noNetwork && status.warpSearching;
     final connected =
         on && running && (status.computerUsesVpn || !canSwitch) && !confirming;
     final ip = !showIp
@@ -1219,6 +1241,17 @@ class _PhoneHome extends StatelessWidget {
                   ),
               ],
             )
+          else if (warpBusy)
+            // WARP coming up, or looking for a new tunnel: a wait, said
+            // before any test fails.
+            problem(
+              _ProblemBox(
+                text: l.failWarp,
+                color: warpOrange,
+                icon: Icons.hourglass_top_rounded,
+                tooltip: '',
+              ),
+            )
           else if (failing || noNetwork || gaveUp)
             // Not connecting stands out from the ordinary hints.
             problem(
@@ -1227,9 +1260,14 @@ class _PhoneHome extends StatelessWidget {
                     ? l.noNetwork
                     : failure != null
                     ? failure.text
+                    : status.connectFailure == Failure.warp
+                    ? l.failWarpGaveUp
                     : failureCodeText(l, status.connectFailure),
-                color: p.error,
-                icon: Icons.error_outline_rounded,
+                // WARP still looking for a way through is a wait, not an error.
+                color: warpWait ? warpOrange : p.error,
+                icon: warpWait
+                    ? Icons.hourglass_top_rounded
+                    : Icons.error_outline_rounded,
                 tooltip: noNetwork ? '' : failure?.detail ?? '',
               ),
             )
@@ -1705,7 +1743,7 @@ class _HomeDelay extends StatelessWidget {
       final t when !t.ok => (l.testFailed, palette.error),
       final t => (l.milliseconds(t.responseMs), delayColor(t.responseMs)),
     };
-    return Tooltip(
+    final pill = Tooltip(
       message: '${l.realDelay} · ${l.testConnection}',
       child: Material(
         color: palette.card,
@@ -1740,6 +1778,32 @@ class _HomeDelay extends StatelessWidget {
           ),
         ),
       ),
+    );
+    final status = core.status;
+    // Mozilla through WARP: said under the delay, in WARP's orange. Through
+    // WARP alone the location card says it already.
+    final viaWarp = status != null && status.warpActive && !status.warpOnly;
+    if (!viaWarp) return pill;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        pill,
+        const SizedBox(height: 6),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CloudflareLogo(height: 11),
+            const SizedBox(width: 6),
+            Text(
+              l.warpHelped,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: warpOrange,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -2489,12 +2553,15 @@ class _UpdateNotice extends StatelessWidget {
         );
       }
       if (release == null ||
-          (!release.mandatory && release.version == settings.dismissedUpdate)) {
+          settings.updateNoticeHidden(release.version, release.mandatory)) {
         return const SizedBox.shrink();
       }
       final VoidCallback? dismiss = release.mandatory
           ? null
-          : () => settings.update(dismissedUpdate: release.version);
+          : () => settings.update(
+              dismissedUpdate: release.version,
+              dismissedUpdateAt: DateTime.now(),
+            );
       if (Updates.canInstallNative(release)) {
         final busy = Updates.nativeBusy.value;
         final issue = Updates.failure.value;

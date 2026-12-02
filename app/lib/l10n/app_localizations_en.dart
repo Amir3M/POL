@@ -1004,7 +1004,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upstreamProxyOn => 'Upstream proxy is on';
 
   @override
-  String get upstreamProxyAddress => 'SOCKS5 proxy address';
+  String get upstreamProxyAddress => 'Proxy address';
 
   @override
   String get upstreamProxyPort => 'Port';
@@ -1786,4 +1786,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'The test ended before a complete result was received.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'When your network blocks Mozilla, the connection goes through Cloudflare\'s WARP.';
+
+  @override
+  String get warpUnavailable => 'WARP is not included in this build.';
+
+  @override
+  String get warpServer => 'WARP server';
+
+  @override
+  String get warpSitesSee => 'Sites see';
+
+  @override
+  String get warpLog => 'WARP log';
+
+  @override
+  String get warpHelped => 'Connected through WARP';
+
+  @override
+  String get warpNetwork => 'Your network';
+
+  @override
+  String get warpTest => 'Test WARP';
+
+  @override
+  String get warpTesting => 'Testing…';
+
+  @override
+  String get warpTestFailed => 'Did not work';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'WARP\'s own exit';
+
+  @override
+  String get warpLogCopy => 'Copy the log';
+
+  @override
+  String get warpLogClear => 'Clear the log';
+
+  @override
+  String get warpPath => 'Connection path';
+
+  @override
+  String get warpOnlyWarnTitle => 'Use WARP only?';
+
+  @override
+  String get warpOnlyWarn =>
+      'Mozilla won\'t be used, and all connections will go through WARP. Are you sure?';
+
+  @override
+  String get warpOnlyConfirm => 'Turn on';
+
+  @override
+  String get failWarp => 'WARP is finding a way through. Please wait.';
+
+  @override
+  String get upstreamProxyTest => 'Test';
+
+  @override
+  String get upstreamProxyWorks => 'The proxy works';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'Nothing came back through this proxy. Check the address, the port, and the login.';
+
+  @override
+  String get warpMode => 'WARP mode';
+
+  @override
+  String get warpModeAuto => 'Automatic';
+
+  @override
+  String get warpModeAutoHint =>
+      'Connects to Mozilla directly first, and through WARP if that fails.';
+
+  @override
+  String get warpModeAlways => 'Always through WARP';
+
+  @override
+  String get warpModeAlwaysHint =>
+      'The connection to Mozilla always goes through WARP.';
+
+  @override
+  String get warpModeOnly => 'WARP only';
+
+  @override
+  String get warpModeOnlyHint =>
+      'Mozilla is skipped and everything goes through WARP.';
+
+  @override
+  String get warpModeOff => 'Off';
+
+  @override
+  String get warpModeOffHint => 'WARP isn\'t used.';
+
+  @override
+  String get failWarpGaveUp => 'WARP couldn\'t connect. Try again.';
 }

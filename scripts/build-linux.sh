@@ -88,6 +88,18 @@ if [ -n "$public" ]; then
     go run ./tools/sign "${sign_args[@]}" "$app/core/arman-vpn-tun" &&
     go run ./tools/sign -verify "$public" "$app/core/arman-vpn-tun")
 fi
+# The WARP engine (core/internal/warp), when this checkout has it:
+# third_party/aether/linux-<arch>/aether, which CI puts there
+# (.github/actions/warp-engine). Without it the build has no WARP.
+engine="$root/third_party/aether/linux-$arch/aether"
+if [ -f "$engine" ]; then
+  install -m 0755 "$engine" "$app/core/aether"
+  for notice in aether-LICENSE.txt THIRD-PARTY-NOTICES.txt; do
+    install -Dm644 "$(dirname "$engine")/LICENSES/$notice" "$app/core/Aether-LICENSES/$notice"
+  done
+else
+  echo "No WARP engine at $engine; the build has no WARP" >&2
+fi
 install -m 0644 "$root/LICENSE" "$app/LICENSE"
 # Keep the real executable path for portable updates and relaunch.
 ln -s arman-vpn "$app/amir-vpn"

@@ -47,8 +47,25 @@ class AppSettings extends ChangeNotifier {
   /// for a day after.
   DateTime? lowQuotaDismissedAt;
 
-  /// The newer version whose notice the user closed; a later one shows.
+  /// The newer version whose notice the user closed, and when: it stays
+  /// away for [updateNoticeSnooze], a later version shows at once
+  /// (updateNoticeHidden).
   String dismissedUpdate = '';
+  DateTime? dismissedUpdateAt;
+
+  /// How long a closed update notice stays away before it reminds again.
+  static const updateNoticeSnooze = Duration(days: 3);
+
+  /// Whether the notice of [version] stays away now: the user closed it
+  /// less than [updateNoticeSnooze] ago. A required update always shows,
+  /// and so does a version newer than the one closed.
+  bool updateNoticeHidden(String version, bool mandatory, {DateTime? now}) {
+    final at = dismissedUpdateAt;
+    return !mandatory &&
+        version == dismissedUpdate &&
+        at != null &&
+        (now ?? DateTime.now()).difference(at) < updateNoticeSnooze;
+  }
 
   /// The last successful look for a newer version, and the newer version it
   /// found ("" for none) with its page, so the notice outlasts a restart.
@@ -203,6 +220,9 @@ class AppSettings extends ChangeNotifier {
             SignInMethod.values.asNameMap()[j['signin_method']] ??
             s.signInMethod;
         if (j['dismissed_update'] case final String v) s.dismissedUpdate = v;
+        if (j['dismissed_update_at'] case final String v) {
+          s.dismissedUpdateAt = DateTime.tryParse(v);
+        }
         if (j['update_version'] case final String v) s.updateVersion = v;
         if (j['update_url'] case final String v) s.updateUrl = v;
         if (j['native_update_prompted'] case final String v) {
@@ -257,6 +277,7 @@ class AppSettings extends ChangeNotifier {
     bool? showAppModeSwitch,
     DateTime? lowQuotaDismissedAt,
     String? dismissedUpdate,
+    DateTime? dismissedUpdateAt,
     DateTime? updateCheckedAt,
     String? updateVersion,
     String? updateUrl,
@@ -282,6 +303,7 @@ class AppSettings extends ChangeNotifier {
     this.showAppModeSwitch = showAppModeSwitch ?? this.showAppModeSwitch;
     this.lowQuotaDismissedAt = lowQuotaDismissedAt ?? this.lowQuotaDismissedAt;
     this.dismissedUpdate = dismissedUpdate ?? this.dismissedUpdate;
+    this.dismissedUpdateAt = dismissedUpdateAt ?? this.dismissedUpdateAt;
     this.updateCheckedAt = updateCheckedAt ?? this.updateCheckedAt;
     this.updateVersion = updateVersion ?? this.updateVersion;
     this.updateUrl = updateUrl ?? this.updateUrl;
@@ -321,6 +343,7 @@ class AppSettings extends ChangeNotifier {
           'show_app_mode_switch': showAppModeSwitch,
           'low_quota_dismissed_at': lowQuotaDismissedAt?.toIso8601String(),
           'dismissed_update': dismissedUpdate,
+          'dismissed_update_at': dismissedUpdateAt?.toIso8601String(),
           'update_checked_at': updateCheckedAt?.toIso8601String(),
           'update_version': updateVersion,
           'update_url': updateUrl,

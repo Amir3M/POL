@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7
+
+- Added Cloudflare WARP on Android, Windows and Linux. Automatic mode tries the direct Mozilla connection first, then WARP if needed. WARP-only mode uses Cloudflare as the exit.
+- Added WARP gateway diagnostics, a connection test, and WARP routing rules. A network change triggers a fresh path selection in Automatic mode.
+- Both the Linux Debian package and portable archive include the WARP helper. Corresponding source and dependency notices are available with the release.
+
 ## 1.0.6
 
 - Windows now displays **AMiR VPN** as the network name for TUN connections, including after upgrading from 1.0.5. Disconnect and reconnect to create the branded adapter.

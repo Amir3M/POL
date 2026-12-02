@@ -93,6 +93,20 @@ try {
     & "$PSScriptRoot\build-windows-tun.ps1" -Version $version -Out "$out\core" -PublicKey $public -SigningKeyFile $SigningKeyFile
 } finally { Pop-Location }
 
+# The WARP engine (core/internal/warp), when this checkout has it:
+# third_party\aether\windows-x64\aether.exe, which CI builds and a local
+# build may put there. Without it the build has no WARP.
+$warpEngine = "$root\third_party\aether\windows-x64\aether.exe"
+if (Test-Path $warpEngine) {
+    Copy-Item $warpEngine "$out\core\aether.exe" -Force
+    $noticeDir = New-Item -ItemType Directory -Force "$out\core\Aether-LICENSES"
+    foreach ($notice in 'aether-LICENSE.txt', 'THIRD-PARTY-NOTICES.txt') {
+        Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $warpEngine) "LICENSES\$notice") -Destination $noticeDir.FullName
+    }
+} else {
+    Write-Host "No WARP engine at $warpEngine; the build has no WARP"
+}
+
 # A clean copy named as the user sees it, for the zip and the installer.
 $stage = "$root\dist\.stage-$version"
 $app = "$stage\AMiR VPN"

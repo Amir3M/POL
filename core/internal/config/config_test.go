@@ -484,6 +484,8 @@ func TestValidateUpstreamProxy(t *testing.T) {
 		// While off it blocks nothing, such as moving this program to that port.
 		{"its own port, off", Network{UpstreamProxy: "127.0.0.1:10810"}, true},
 		{"no port, off", Network{UpstreamProxy: "127.0.0.1"}, false},
+		{"http", Network{UpstreamProxyType: "http", UpstreamProxy: "127.0.0.1:8080"}, true},
+		{"another kind", Network{UpstreamProxyType: "ftp", UpstreamProxy: "127.0.0.1:21"}, false},
 	} {
 		if err := ValidateUpstreamProxy(tc.n, listen); (err == nil) != tc.ok {
 			t.Errorf("%s: %v", tc.name, err)
@@ -525,6 +527,21 @@ func TestSettleUpstreamProxy(t *testing.T) {
 	if got.UpstreamProxy != a || got.UpstreamProxyUsername != "u" || got.UpstreamProxyPassword != "p" {
 		t.Errorf("not cleaned: %+v", got)
 	}
+	// A pasted scheme says the kind; without one it is found out ("").
+	for in_, want := range map[string]string{
+		"http://127.0.0.1:8080":   "http",
+		"HTTP://127.0.0.1:8080":   "http",
+		"socks5://127.0.0.1:1080": "socks5",
+		"127.0.0.1:1080":          "",
+	} {
+		got := SettleUpstreamProxy(Network{}, Network{UpstreamProxy: in_})
+		if got.UpstreamProxyType != want || got.UpstreamProxyKind() != want {
+			t.Errorf("%s: type %q", in_, got.UpstreamProxyType)
+		}
+	}
+	if got := SettleUpstreamProxy(Network{}, Network{UpstreamProxyType: "http", UpstreamProxy: a}); got.UpstreamProxyType != "http" {
+		t.Errorf("the chosen kind was lost: %q", got.UpstreamProxyType)
+	}
 }
 
 func TestCleanUpstreamProxy(t *testing.T) {
@@ -551,6 +568,33 @@ func TestIPVersionDefaultsToAuto(t *testing.T) {
 		cfg.Proxy.IPVersion = v
 		if err := cfg.Validate(); err != nil {
 			t.Errorf("%q refused: %v", v, err)
+		}
+	}
+}
+
+// A WARP list of defaults alone follows the defaults as they grow; one with
+// a rule of the user's own, or emptied by hand, is kept.
+func TestWarpRulesFollowDefaults(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		saved string
+		want  []string
+	}{
+		{"older defaults", `["domain:t.me", "149.154.160.0/20"]`, DefaultWarpRules},
+		{"none in the file", `null`, DefaultWarpRules},
+		{"the user's own", `["domain:t.me", "domain:chat.example"]`, []string{"domain:t.me", "domain:chat.example"}},
+		{"emptied", `[]`, []string{}},
+	} {
+		path := filepath.Join(t.TempDir(), "config.json")
+		if err := os.WriteFile(path, []byte(`{"routing": {"warp": `+c.saved+`}}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, _, err := Load(path)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if !slices.Equal(cfg.Routing.Warp, c.want) {
+			t.Errorf("%s: %v", c.name, cfg.Routing.Warp)
 		}
 	}
 }

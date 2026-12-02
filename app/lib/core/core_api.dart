@@ -248,6 +248,33 @@ class CoreApi {
     await _json('POST', '/api/test', const {}, _slow),
   );
 
+  /// WARP's state and its engine's last log lines.
+  Future<WarpInfo> warp() async =>
+      WarpInfo.fromJson(await _json('GET', '/api/warp'));
+
+  /// Forgets the WARP engine's log lines.
+  /// Tests an upstream proxy as the form holds it, saved or not.
+  Future<UpstreamTest> upstreamProxyTest({
+    required String type,
+    required String address,
+    required String username,
+    required String password,
+  }) async => UpstreamTest.fromJson(
+    await _json('POST', '/api/upstream-proxy/test', {
+      'type': type,
+      'address': address,
+      'username': username,
+      'password': password,
+    }, _slow),
+  );
+
+  Future<void> clearWarpLog() => _json('POST', '/api/warp/clear', const {});
+
+  /// Sends one request through WARP, starting it for the test if needed.
+  Future<WarpTest> warpTest() async => WarpTest.fromJson(
+    await _json('POST', '/api/warp/test', const {}, _slowest),
+  );
+
   /// Measures the delay again; [status] shows it.
   Future<void> delay() => _json('POST', '/api/delay', const {}, _slow);
 

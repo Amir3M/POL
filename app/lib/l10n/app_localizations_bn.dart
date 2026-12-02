@@ -1000,7 +1000,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get upstreamProxyOn => 'আপস্ট্রিম প্রক্সি চালু আছে';
 
   @override
-  String get upstreamProxyAddress => 'SOCKS5 প্রক্সির ঠিকানা';
+  String get upstreamProxyAddress => 'প্রক্সির ঠিকানা';
 
   @override
   String get upstreamProxyPort => 'পোর্ট';
@@ -1776,4 +1776,107 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'সম্পূর্ণ ফলাফল পাওয়ার আগে পরীক্ষা শেষ হয়েছে।';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'আপনার নেটওয়ার্ক Mozilla ব্লক করলে সংযোগ Cloudflare-এর WARP দিয়ে যায়।';
+
+  @override
+  String get warpUnavailable => 'এই সংস্করণে WARP নেই।';
+
+  @override
+  String get warpServer => 'WARP সার্ভার';
+
+  @override
+  String get warpSitesSee => 'সাইট যা দেখে';
+
+  @override
+  String get warpLog => 'WARP লগ';
+
+  @override
+  String get warpHelped => 'WARP দিয়ে সংযুক্ত';
+
+  @override
+  String get warpNetwork => 'আপনার নেটওয়ার্ক';
+
+  @override
+  String get warpTest => 'WARP পরীক্ষা';
+
+  @override
+  String get warpTesting => 'পরীক্ষা হচ্ছে…';
+
+  @override
+  String get warpTestFailed => 'কাজ করেনি';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'WARP-এর নিজস্ব প্রস্থান';
+
+  @override
+  String get warpLogCopy => 'লগ কপি করুন';
+
+  @override
+  String get warpLogClear => 'লগ মুছুন';
+
+  @override
+  String get warpPath => 'সংযোগের পথ';
+
+  @override
+  String get warpOnlyWarnTitle => 'শুধু WARP চালু করবেন?';
+
+  @override
+  String get warpOnlyWarn =>
+      'Mozilla ব্যবহার হবে না, আর সব সংযোগ WARP দিয়ে যাবে। আপনি কি নিশ্চিত?';
+
+  @override
+  String get warpOnlyConfirm => 'চালু করুন';
+
+  @override
+  String get failWarp => 'WARP সংযোগের পথ খুঁজছে। অনুগ্রহ করে অপেক্ষা করুন।';
+
+  @override
+  String get upstreamProxyTest => 'পরীক্ষা';
+
+  @override
+  String get upstreamProxyWorks => 'প্রক্সি কাজ করছে';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'এই প্রক্সি দিয়ে কোনো উত্তর আসেনি। ঠিকানা, পোর্ট ও লগইন যাচাই করুন।';
+
+  @override
+  String get warpMode => 'WARP মোড';
+
+  @override
+  String get warpModeAuto => 'স্বয়ংক্রিয়';
+
+  @override
+  String get warpModeAutoHint =>
+      'প্রথমে সরাসরি Mozilla-তে যুক্ত হয়, না হলে WARP দিয়ে।';
+
+  @override
+  String get warpModeAlways => 'সবসময় WARP দিয়ে';
+
+  @override
+  String get warpModeAlwaysHint => 'Mozilla-র সংযোগ সবসময় WARP দিয়ে যায়।';
+
+  @override
+  String get warpModeOnly => 'শুধু WARP';
+
+  @override
+  String get warpModeOnlyHint => 'Mozilla বাদ পড়ে এবং সবকিছু WARP দিয়ে যায়।';
+
+  @override
+  String get warpModeOff => 'বন্ধ';
+
+  @override
+  String get warpModeOffHint => 'WARP ব্যবহার হয় না।';
+
+  @override
+  String get failWarpGaveUp => 'WARP সংযুক্ত হতে পারেনি। আবার চেষ্টা করুন।';
 }

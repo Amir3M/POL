@@ -25,6 +25,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/serverlist"
 	"github.com/armanlife/arman-vpn-client/core/internal/update"
 	"github.com/armanlife/arman-vpn-client/core/internal/version"
+	"github.com/armanlife/arman-vpn-client/core/internal/warp"
 )
 
 // engineStartRetry spaces attempts to start the proxy after an error that
@@ -109,6 +110,15 @@ type Daemon struct {
 	usage *usageRecorder
 	// edgeScan lets one spare-edge scan run at a time (edges.go).
 	edgeScan edgeScan
+	// operatorCache is the operator of the network (warp.go).
+	operatorCache operatorCache
+	// warpKey is the operator the WARP engine was started for (warp.go).
+	warpKey atomic.Pointer[string]
+	// warpRestart lets one restart of WARP on a new network run at a time.
+	warpRestart sync.Mutex
+	// warpProvision registers WARP's identity ahead of time
+	// (warp_provision.go).
+	warpProvision warpProvision
 	// sessionKey signs the dashboard's session cookies.
 	sessionKey []byte
 	// autoTesting is set while an automatic connection test runs.
@@ -246,6 +256,8 @@ type Daemon struct {
 }
 
 func NewDaemon(paths DataPaths, forceVerbose bool) (*Daemon, error) {
+	// Writes cut short by a killed process leave their temporary files.
+	securefile.RemoveStale(paths.Dir)
 	cfg, err := LoadConfig(paths, forceVerbose)
 	if err != nil {
 		return nil, err
@@ -287,6 +299,8 @@ func NewDaemon(paths DataPaths, forceVerbose bool) (*Daemon, error) {
 	// A recommended server that does not answer makes this device look for
 	// spare addresses of its own, in the background.
 	proxy.OnSpareEdgesNeeded(d.spareEdgesNeeded)
+	// The gateway WARP works with is kept for the operator (warp.go).
+	warp.SetOnReady(d.warpReady)
 	return d, nil
 }
 
@@ -364,6 +378,8 @@ func (d *Daemon) Shutdown() {
 	case <-time.After(15 * time.Second):
 		logx.Warn("service shutdown timed out")
 	}
+	d.stopWarpProvision()
+	warp.Default.Stop()
 }
 
 // superviseEngine keeps the proxy engine running: it starts the engine,
@@ -591,16 +607,42 @@ func (d *Daemon) networkChange(up bool) {
 	d.networkChangedAt = time.Now()
 	d.mu.Unlock()
 	logx.Info("network changed connected=%t", up)
+	netstate.SetLabel("") // another network: its operator is asked again
+	d.forgetOperator()
 	if !up {
 		return
 	}
 	// Another network: Mozilla's server's own address and the user's
 	// transport may work again.
 	proxy.ForgetEdgeFailures()
+	// Another network may let Mozilla through directly again; one that
+	// needed WARP before goes through it at the next connection. Through
+	// WARP alone, WARP starts again on the new network, with the gateways
+	// that worked on its operator.
+	only := warpOnly(d.config().Network)
+	always := warpAlways(d.config().Network)
+	if !only && !always {
+		dropWarp(d.config().Network)
+	}
 	engine := d.currentEngine()
 	if engine == nil {
 		d.RequestRestart() // a start waiting for the network goes on
 		return
+	}
+	if only {
+		// The session through WARP stays; WARP itself starts again, and
+		// the test once it has a tunnel (warpReady) clears a failure the
+		// change left.
+		go d.restartWarp(change)
+		if engine.currentController() == nil {
+			engine.wakeAgainNow()
+		}
+		return
+	}
+	if always {
+		// Mozilla stays behind WARP: WARP starts again on the new network,
+		// and the session follows once it has a tunnel (below).
+		go d.restartWarp(change)
 	}
 	engine.resetTransport()
 	controller := engine.currentController()

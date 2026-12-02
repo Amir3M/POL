@@ -971,7 +971,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upstreamProxyOn => '上游代理已开启';
 
   @override
-  String get upstreamProxyAddress => 'SOCKS5 代理地址';
+  String get upstreamProxyAddress => '代理地址';
 
   @override
   String get upstreamProxyPort => '端口';
@@ -1709,6 +1709,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get relayTestInterrupted => '测试在收到完整结果前结束。';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint => '当您的网络屏蔽 Mozilla 时，连接将经由 Cloudflare 的 WARP。';
+
+  @override
+  String get warpUnavailable => '此版本不包含 WARP。';
+
+  @override
+  String get warpServer => 'WARP 服务器';
+
+  @override
+  String get warpSitesSee => '网站看到的';
+
+  @override
+  String get warpLog => 'WARP 日志';
+
+  @override
+  String get warpHelped => '已通过 WARP 连接';
+
+  @override
+  String get warpNetwork => '您的网络';
+
+  @override
+  String get warpTest => '测试 WARP';
+
+  @override
+  String get warpTesting => '正在测试…';
+
+  @override
+  String get warpTestFailed => '不可用';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'WARP 自身的出口';
+
+  @override
+  String get warpLogCopy => '复制日志';
+
+  @override
+  String get warpLogClear => '清除日志';
+
+  @override
+  String get warpPath => '连接路径';
+
+  @override
+  String get warpOnlyWarnTitle => '仅使用 WARP？';
+
+  @override
+  String get warpOnlyWarn => '将不使用 Mozilla，所有连接都经过 WARP。确定吗？';
+
+  @override
+  String get warpOnlyConfirm => '开启';
+
+  @override
+  String get failWarp => 'WARP 正在寻找连接途径。请稍候。';
+
+  @override
+  String get upstreamProxyTest => '测试';
+
+  @override
+  String get upstreamProxyWorks => '代理可用';
+
+  @override
+  String get upstreamProxyNoAnswer => '通过此代理没有收到任何回应。请检查地址、端口和登录信息。';
+
+  @override
+  String get warpMode => 'WARP 模式';
+
+  @override
+  String get warpModeAuto => '自动';
+
+  @override
+  String get warpModeAutoHint => '先直接连接 Mozilla，不行再通过 WARP。';
+
+  @override
+  String get warpModeAlways => '始终通过 WARP';
+
+  @override
+  String get warpModeAlwaysHint => '与 Mozilla 的连接始终经过 WARP。';
+
+  @override
+  String get warpModeOnly => '仅 WARP';
+
+  @override
+  String get warpModeOnlyHint => '跳过 Mozilla，所有流量都经过 WARP。';
+
+  @override
+  String get warpModeOff => '关闭';
+
+  @override
+  String get warpModeOffHint => '不使用 WARP。';
+
+  @override
+  String get failWarpGaveUp => 'WARP 无法连接。请重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2675,7 +2774,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get upstreamProxyOn => '上游代理已開啟';
 
   @override
-  String get upstreamProxyAddress => 'SOCKS5 代理位址';
+  String get upstreamProxyAddress => '代理位址';
 
   @override
   String get upstreamProxyPort => '連接埠';
@@ -3416,4 +3515,103 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get relayTestInterrupted => '測試在收到完整結果前結束。';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint => '當您的網路封鎖 Mozilla 時，連線將經由 Cloudflare 的 WARP。';
+
+  @override
+  String get warpUnavailable => '此版本不包含 WARP。';
+
+  @override
+  String get warpServer => 'WARP 伺服器';
+
+  @override
+  String get warpSitesSee => '網站看到的';
+
+  @override
+  String get warpLog => 'WARP 記錄';
+
+  @override
+  String get warpHelped => '已透過 WARP 連線';
+
+  @override
+  String get warpNetwork => '您的網路';
+
+  @override
+  String get warpTest => '測試 WARP';
+
+  @override
+  String get warpTesting => '正在測試…';
+
+  @override
+  String get warpTestFailed => '不可用';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'WARP 自身的出口';
+
+  @override
+  String get warpLogCopy => '複製記錄';
+
+  @override
+  String get warpLogClear => '清除記錄';
+
+  @override
+  String get warpPath => '連線路徑';
+
+  @override
+  String get warpOnlyWarnTitle => '僅使用 WARP？';
+
+  @override
+  String get warpOnlyWarn => '將不使用 Mozilla，所有連線都經過 WARP。確定嗎？';
+
+  @override
+  String get warpOnlyConfirm => '開啟';
+
+  @override
+  String get failWarp => 'WARP 正在尋找連線途徑。請稍候。';
+
+  @override
+  String get upstreamProxyTest => '測試';
+
+  @override
+  String get upstreamProxyWorks => '代理可用';
+
+  @override
+  String get upstreamProxyNoAnswer => '透過此代理沒有收到任何回應。請檢查位址、連接埠和登入資訊。';
+
+  @override
+  String get warpMode => 'WARP 模式';
+
+  @override
+  String get warpModeAuto => '自動';
+
+  @override
+  String get warpModeAutoHint => '先直接連線 Mozilla，不行再透過 WARP。';
+
+  @override
+  String get warpModeAlways => '始終透過 WARP';
+
+  @override
+  String get warpModeAlwaysHint => '與 Mozilla 的連線始終經過 WARP。';
+
+  @override
+  String get warpModeOnly => '僅 WARP';
+
+  @override
+  String get warpModeOnlyHint => '跳過 Mozilla，所有流量都經過 WARP。';
+
+  @override
+  String get warpModeOff => '關閉';
+
+  @override
+  String get warpModeOffHint => '不使用 WARP。';
+
+  @override
+  String get failWarpGaveUp => 'WARP 無法連線。請重試。';
 }

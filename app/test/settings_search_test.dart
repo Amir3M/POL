@@ -13,6 +13,7 @@ const _builders = {
   'connection': SettingsSection.connection,
   'bypass': SettingsSection.relay,
   'upstreamProxy': SettingsSection.upstreamProxy,
+  'warp': SettingsSection.warp,
   'fragment': SettingsSection.fragment,
   'routing': SettingsSection.routing,
   'tun': SettingsSection.tun,

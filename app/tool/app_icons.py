@@ -1,7 +1,8 @@
 """Regenerate derived AMiR VPN icons from the approved desktop resources.
 
 Android, Flutter, Windows, Linux, and the web dashboard each keep their
-checked-in logo resources. This tool derives the desktop tray variants, the
+checked-in logo resources. The Android themed launcher uses the same bridge
+silhouette as its adaptive foreground. This tool derives the desktop tray variants, the
 standalone executable icon, and the documentation logo from those resources.
 
 Run with Pillow installed:

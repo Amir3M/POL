@@ -1002,7 +1002,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get upstreamProxyOn => 'Proxy thượng nguồn đang bật';
 
   @override
-  String get upstreamProxyAddress => 'Địa chỉ proxy SOCKS5';
+  String get upstreamProxyAddress => 'Địa chỉ proxy';
 
   @override
   String get upstreamProxyPort => 'Cổng';
@@ -1781,4 +1781,107 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'Kiểm tra kết thúc trước khi nhận được kết quả đầy đủ.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'Khi mạng của bạn chặn Mozilla, kết nối đi qua WARP của Cloudflare.';
+
+  @override
+  String get warpUnavailable => 'Phiên bản này không có WARP.';
+
+  @override
+  String get warpServer => 'Máy chủ WARP';
+
+  @override
+  String get warpSitesSee => 'Trang web thấy';
+
+  @override
+  String get warpLog => 'Nhật ký WARP';
+
+  @override
+  String get warpHelped => 'Đã kết nối qua WARP';
+
+  @override
+  String get warpNetwork => 'Mạng của bạn';
+
+  @override
+  String get warpTest => 'Kiểm tra WARP';
+
+  @override
+  String get warpTesting => 'Đang kiểm tra…';
+
+  @override
+  String get warpTestFailed => 'Không hoạt động';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'Lối ra riêng của WARP';
+
+  @override
+  String get warpLogCopy => 'Sao chép nhật ký';
+
+  @override
+  String get warpLogClear => 'Xóa nhật ký';
+
+  @override
+  String get warpPath => 'Đường kết nối';
+
+  @override
+  String get warpOnlyWarnTitle => 'Chỉ dùng WARP?';
+
+  @override
+  String get warpOnlyWarn =>
+      'Mozilla sẽ không được dùng và mọi kết nối sẽ đi qua WARP. Bạn chắc chứ?';
+
+  @override
+  String get warpOnlyConfirm => 'Bật';
+
+  @override
+  String get failWarp => 'WARP đang tìm đường kết nối. Vui lòng chờ.';
+
+  @override
+  String get upstreamProxyTest => 'Kiểm tra';
+
+  @override
+  String get upstreamProxyWorks => 'Proxy hoạt động';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'Không nhận được phản hồi qua proxy này. Hãy kiểm tra địa chỉ, cổng và thông tin đăng nhập.';
+
+  @override
+  String get warpMode => 'Chế độ WARP';
+
+  @override
+  String get warpModeAuto => 'Tự động';
+
+  @override
+  String get warpModeAutoHint =>
+      'Kết nối trực tiếp tới Mozilla trước, nếu không được thì qua WARP.';
+
+  @override
+  String get warpModeAlways => 'Luôn qua WARP';
+
+  @override
+  String get warpModeAlwaysHint => 'Kết nối tới Mozilla luôn đi qua WARP.';
+
+  @override
+  String get warpModeOnly => 'Chỉ WARP';
+
+  @override
+  String get warpModeOnlyHint => 'Bỏ qua Mozilla và mọi thứ đi qua WARP.';
+
+  @override
+  String get warpModeOff => 'Tắt';
+
+  @override
+  String get warpModeOffHint => 'Không dùng WARP.';
+
+  @override
+  String get failWarpGaveUp => 'WARP không kết nối được. Hãy thử lại.';
 }

@@ -170,13 +170,15 @@ class DesktopIntegration {
   }
 
   /// A newer version found while the window is in the tray (the home page
-  /// shows it otherwise): one notification per version, unless closed.
+  /// shows it otherwise): one notification per version, unless its notice
+  /// was closed; once that closing has run out, one more.
   void _notifyUpdate() {
     final release = Updates.available.value;
     if (release == null || !_hidden) return;
-    final notice = '${release.version}:${release.mandatory}';
+    final notice =
+        '${release.version}:${release.mandatory}:${settings.dismissedUpdateAt}';
     if (notice == _notifiedUpdate ||
-        (!release.mandatory && release.version == settings.dismissedUpdate)) {
+        settings.updateNoticeHidden(release.version, release.mandatory)) {
       return;
     }
     _notifiedUpdate = notice;

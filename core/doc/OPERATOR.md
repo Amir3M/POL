@@ -181,9 +181,9 @@ The TUN runs in a separate program, the TUN service `arman-vpn-tun` (`arman-vpn-
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
-| The service | `ArmanVPNTun` ("Arman VPN TUN") | the systemd unit `arman-vpn-tun.service` | the launchd daemon `com.arman.firefoxvpn.tun` |
-| Its folder (with its log in `logs`) | `C:\Program Files\Arman VPN\` | `/opt/arman-vpn-tun/` | `/Library/Application Support/Arman VPN TUN/` |
-| The adapter | "Arman VPN" (wintun) | `arman-vpn` | the first free `utunN` |
+| The service | `AMiRVPNTun` ("AMiR VPN Tunnel") | the systemd unit `arman-vpn-tun.service` | the launchd daemon `com.arman.firefoxvpn.tun` |
+| Its folder (with its log in `logs`) | `C:\Program Files\AMiR VPN Tunnel\` | `/opt/arman-vpn-tun/` | `/Library/Application Support/Arman VPN TUN/` |
+| The adapter | "AMiR VPN" (Wintun) | `arman-vpn` | the first free `utunN` |
 | The core's channel to it | the named pipe `\.\pipe\arman-vpn-tun` | the socket `/run/arman-vpn-tun.sock` | the socket `/var/run/arman-vpn-tun.sock` |
 | Installing it asks with | Windows' administrator prompt | polkit's (`pkexec`) | the administrator's password |
 
@@ -226,13 +226,37 @@ Developer builds can use loopback update fixtures and the legacy manifest reader
 
 ## Upstream proxy
 
-Settings, **Upstream proxy** (`network.upstream_proxy_enabled`, `network.upstream_proxy`) sends the program's connections to Mozilla, and to the account, Guardian, and server-list APIs, the geo files, and the user's relay, through the user's own SOCKS5 proxy, on the same device or on a server. It is for a network that blocks or slows Mozilla's servers. The address and the port are separate fields; spaces, a scheme (`socks5://`), and a port pasted with the address are sorted out on saving (`config.CleanUpstreamProxy`). Its switch turns it off without clearing anything: the connections go directly, and turning it on again needs no typing. An address entered where there was none turns it on, and without an address it is off (`config.SettleUpstreamProxy`); in `config.json` set `network.upstream_proxy_enabled` too. While it is on, the home page says so, and the app's mark opens the setting. The names go to the proxy unresolved, and traffic counts on both the Mozilla quota and the proxy.
+Settings, **Upstream proxy** (`network.upstream_proxy_enabled`, `network.upstream_proxy`) sends the program's connections to Mozilla, and to the account, Guardian, and server-list APIs, the geo files, and the user's relay, through the user's own proxy, SOCKS5 or HTTP (CONNECT), on the same device or on a server. Which of the two it speaks is found out, SOCKS5 first (`resolver.DetectProxy`; `network.upstream_proxy_type` names it instead). It is for a network that blocks or slows Mozilla's servers. The address and the port are separate fields; spaces, a scheme (`socks5://`, `http://`, which also names the kind), and a port pasted with the address are sorted out on saving (`config.CleanUpstreamProxy`, `config.SettleUpstreamProxy`). **Test** checks the proxy as the form holds it, saved or not: what it speaks, whether anything comes back through it, and where its traffic leaves (`POST /api/upstream-proxy/test`, [DASHBOARD.md](DASHBOARD.md)). Its switch turns it off without clearing anything: the connections go directly, and turning it on again needs no typing. An address entered where there was none turns it on, and without an address it is off (`config.SettleUpstreamProxy`); in `config.json` set `network.upstream_proxy_enabled` too. While it is on, the home page says so, and the app's mark opens the setting. The names go to the proxy unresolved, and traffic counts on both the Mozilla quota and the proxy.
 
-- HTTP/3 is not used while it is on: a SOCKS5 connection is TCP. CONNECT-UDP still works: it runs over HTTP/2.
+- HTTP/3 is not used while it is on: either kind carries TCP only. CONNECT-UDP still works: it runs over HTTP/2.
 - Destinations the routing sends directly do not go through it, nor does this program's DNS over HTTPS.
 - A failure to reach Mozilla through it is reported as such (`upstream_proxy`), with a button to the setting. There is no fallback to a direct connection: a proxy set on purpose is not bypassed.
 - **A proxy on the same device must stay out of the VPN.** Otherwise its own connections come back into the VPN, which needs that very proxy, and nothing connects: in the TUN mode put its program in the programs without VPN (TUN settings), on Android in the apps that connect directly (Routing, the app list). Proxy mode needs nothing.
 - While on, it cannot be this program's own proxy port, which `config.Validate` refuses.
+
+## WARP (Cloudflare)
+
+Where a network blocks Mozilla's servers but not Cloudflare's, the program reaches Mozilla through Cloudflare's WARP, or, if Mozilla does not answer at all, uses WARP alone. WARP is run by a separate engine, Aether, built without Tor or Psiphon (`internal/warp`): `aether` (`aether.exe` on Windows) beside the core, `libaether.so` in the Android app's native library folder, and `Contents/MacOS/aether` in the macOS app. A build without it has no WARP; the app and the dashboard say so and leave the setting off. The engine offers WARP as a SOCKS5 proxy on loopback (`127.0.0.1:10830`, another free port when that one is taken), keeps its WARP identity and the gateways that worked in `warp/` in the data folder, and registers the identity with Cloudflare's WARP API on its first start.
+
+Settings, **WARP mode** (one choice; `config.json` keeps it as three switches):
+
+| Mode | `network.warp_enabled` / `warp_always` / `warp_only` | What happens |
+| --- | --- | --- |
+| Automatic (default) | `true` / `false` / `false` | A connection to Mozilla goes directly first. When it has not got through within 5 s, the engine starts beside it; when the direct one fails, the connection is made again through WARP, which then carries everything until the network changes. |
+| Always through WARP | `true` / `true` / `false` | Mozilla is reached through WARP from the start, never directly. When WARP does not connect, nothing falls back to a direct connection. |
+| WARP only | any / any / `true` | Mozilla is not used: every connection goes through WARP alone. Sites see WARP's exit, which Cloudflare places in the user's own country; UDP does not go through; no account quota is used. The app asks before turning it on. |
+| Off | `false` / any / `false` | WARP is not used. |
+
+An upstream proxy the user turned on (above) takes precedence: WARP stays off while it is on.
+
+- **Mozilla through WARP.** The recommended location's anycast address would leave from wherever WARP's egress is routed (once Ghana), so a fixed city's server takes its place while WARP carries the connections: in the country of the Cloudflare data center WARP leaves from (FRA, Frankfurt: Germany; `warp.ColoOf`) when Mozilla has one there, else the first of the Netherlands, Germany, Belgium, France, the United Kingdom, and Austria. A location the user chose is kept. HTTP/3 is not used: the engine's SOCKS5 proxy carries TCP. The control plane (the sign-in, Guardian, the server list) goes through WARP too, and the Guardian route that worked is remembered for the network apart from the direct one (`guardian-route.json`).
+- **Sites through WARP alone** (`routing.warp`): while WARP carries the connections, destinations these rules name go through WARP alone, not on to Mozilla, for speed and to spare the account's quota: Telegram (its names and its networks), Instagram, WhatsApp, and YouTube by default (`config.DefaultWarpRules`). Direct and Block rules win. A list with no rule of the user's own follows the defaults as they grow; one with a rule of the user's own, or emptied, is kept as it is.
+- **What a build keeps of networks.** The build's connection profile may remember the networks that needed WARP, by their operator, and start through WARP there; and the gateways and the way that reached them there (`evasion.Networks`). It may also prepare the WARP identity ahead of time while Mozilla connects (`evasion.Prepare`). The built-in profile keeps nothing and prepares nothing.
+- **The engine.** It is restarted when it exits. A scan stops at the first gateway that answers (45 s at most). When a whole scan finds no gateway that answers, the next way the profile has (`evasion.Tunnels`) is tried; the built-in profile has the engine's own way alone. In TUN mode the engine bypasses the TUN, as the core does.
+- **Network changes.** In Automatic mode a new network is tried directly again. Always through WARP and WARP only start the engine again on the new network.
+- **Connecting.** An explicit connect is given 3 minutes with WARP allowed, 10 minutes in Always through WARP and WARP only; a wake that WARP failed (still searching, or its tunnel lost) does not count against the connect's retry. A failure on the way through WARP is reported as `warp` ([DASHBOARD.md](DASHBOARD.md#failure-codes)): the app says WARP is finding a way through, and, once a connect was given up, that WARP did not connect.
+- **While a connection waits for WARP** (it starts, or searches on a new network), or WARP looks for a new tunnel after losing one, the app's home page says to wait.
+- **The app's WARP page** shows the connection's path (the user's network and its operator, WARP's Cloudflare data center by its city, and its delay, the country sites see), a test that sends one request through WARP (starting the engine for it when it does not run, and keeping it two minutes for the next test), and the engine's last lines. The dashboard has the same under Settings, WARP.
 
 ## Sleeping when unused
 

@@ -79,6 +79,17 @@ try {
 }
 & "$PSScriptRoot\build-windows-tun.ps1" -Version $version -Out $coreOut -PublicKey $public
 
+# The WARP engine (core/internal/warp), when this checkout has it:
+# third_party\aether\windows-x64\aether.exe, which CI builds and a local
+# build may put there. Without it the app has no WARP.
+$warpEngine = "$root\third_party\aether\windows-x64\aether.exe"
+if (Test-Path $warpEngine) {
+    Copy-Item $warpEngine "$coreOut\aether.exe" -Force
+} else {
+    Remove-Item -LiteralPath "$coreOut\aether.exe" -ErrorAction SilentlyContinue
+    Write-Host "No WARP engine at $warpEngine; the app is installed without WARP"
+}
+
 # The core's API, as the app reaches it: the address from config.json and
 # the local token. The token is only sent, never shown.
 function Invoke-Core([string]$Method, [string]$Path, [hashtable]$Body) {
@@ -131,8 +142,16 @@ if ($LASTEXITCODE -ge 8) { throw "copying the app failed (robocopy $LASTEXITCODE
 # old icon, say) must not stay behind and be used.
 robocopy "$release\data" "$dir\data" /MIR /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "copying the app's assets failed (robocopy $LASTEXITCODE)" }
-robocopy $coreOut "$dir\core" arman-vpn-core.exe arman-vpn-tun.exe arman-vpn-tun.exe.sig /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy $coreOut "$dir\core" arman-vpn-core.exe arman-vpn-tun.exe arman-vpn-tun.exe.sig aether.exe /R:10 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "copying the core failed (robocopy $LASTEXITCODE)" }
+if (Test-Path -LiteralPath $warpEngine) {
+    $noticeDir = New-Item -ItemType Directory -Force "$dir\core\Aether-LICENSES"
+    foreach ($notice in 'aether-LICENSE.txt', 'THIRD-PARTY-NOTICES.txt') {
+        Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $warpEngine) "LICENSES\$notice") -Destination $noticeDir.FullName -Force
+    }
+} else {
+    Remove-Item -LiteralPath "$dir\core\aether.exe" -ErrorAction SilentlyContinue
+}
 if (-not (Test-Path "$coreOut\arman-vpn-tun.exe.sig")) {
     Remove-Item "$dir\core\arman-vpn-tun.exe.sig" -ErrorAction SilentlyContinue
 }

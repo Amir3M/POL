@@ -1854,7 +1854,7 @@ abstract class AppLocalizations {
   /// No description provided for @upstreamProxyAddress.
   ///
   /// In en, this message translates to:
-  /// **'SOCKS5 proxy address'**
+  /// **'Proxy address'**
   String get upstreamProxyAddress;
 
   /// No description provided for @upstreamProxyPort.
@@ -3140,6 +3140,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The test ended before a complete result was received.'**
   String get relayTestInterrupted;
+
+  /// Settings section: Cloudflare's WARP as the way to Mozilla.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP'**
+  String get warp;
+
+  /// What WARP does, under the switch.
+  ///
+  /// In en, this message translates to:
+  /// **'When your network blocks Mozilla, the connection goes through Cloudflare\'s WARP.'**
+  String get warpHint;
+
+  /// This build has no WARP engine.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP is not included in this build.'**
+  String get warpUnavailable;
+
+  /// Label before the Cloudflare address WARP uses.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP server'**
+  String get warpServer;
+
+  /// Label before the exit country's flag and name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites see'**
+  String get warpSitesSee;
+
+  /// Expandable list of the WARP engine's log lines.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP log'**
+  String get warpLog;
+
+  /// Home page, under the location: the connection goes through WARP.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected through WARP'**
+  String get warpHelped;
+
+  /// Label before this network's operator, e.g. AS44244 Irancell.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network'**
+  String get warpNetwork;
+
+  /// Button: send one request through WARP.
+  ///
+  /// In en, this message translates to:
+  /// **'Test WARP'**
+  String get warpTest;
+
+  /// The WARP test is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get warpTesting;
+
+  /// WARP page: the WARP test failed; why is said under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not work'**
+  String get warpTestFailed;
+
+  /// Connections list: a routing rule sent it through WARP alone.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP'**
+  String get connRouteWarp;
+
+  /// Label before where WARP itself comes out (its flag, data center, address).
+  ///
+  /// In en, this message translates to:
+  /// **'WARP\'s own exit'**
+  String get warpExit;
+
+  /// Button: copy the WARP log.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the log'**
+  String get warpLogCopy;
+
+  /// Button: clear the WARP log.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the log'**
+  String get warpLogClear;
+
+  /// Title of the steps the connection takes: network, WARP, exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection path'**
+  String get warpPath;
+
+  /// Warning dialog title before turning WARP-only on.
+  ///
+  /// In en, this message translates to:
+  /// **'Use WARP only?'**
+  String get warpOnlyWarnTitle;
+
+  /// Warning dialog text before turning WARP-only on.
+  ///
+  /// In en, this message translates to:
+  /// **'Mozilla won\'t be used, and all connections will go through WARP. Are you sure?'**
+  String get warpOnlyWarn;
+
+  /// Warning dialog button that turns WARP-only on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get warpOnlyConfirm;
+
+  /// A connection through WARP failed: WARP is not up yet, or refused it.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP is finding a way through. Please wait.'**
+  String get failWarp;
+
+  /// Upstream proxy: the button that tests the proxy as the form holds it.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get upstreamProxyTest;
+
+  /// Upstream proxy test: traffic came back through the proxy.
+  ///
+  /// In en, this message translates to:
+  /// **'The proxy works'**
+  String get upstreamProxyWorks;
+
+  /// Upstream proxy test: nothing came back through the proxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing came back through this proxy. Check the address, the port, and the login.'**
+  String get upstreamProxyNoAnswer;
+
+  /// WARP settings: the choice of how WARP is used (network.warp_enabled, warp_always, warp_only).
+  ///
+  /// In en, this message translates to:
+  /// **'WARP mode'**
+  String get warpMode;
+
+  /// No description provided for @warpModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get warpModeAuto;
+
+  /// No description provided for @warpModeAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects to Mozilla directly first, and through WARP if that fails.'**
+  String get warpModeAutoHint;
+
+  /// No description provided for @warpModeAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always through WARP'**
+  String get warpModeAlways;
+
+  /// No description provided for @warpModeAlwaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to Mozilla always goes through WARP.'**
+  String get warpModeAlwaysHint;
+
+  /// No description provided for @warpModeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP only'**
+  String get warpModeOnly;
+
+  /// No description provided for @warpModeOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mozilla is skipped and everything goes through WARP.'**
+  String get warpModeOnlyHint;
+
+  /// No description provided for @warpModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get warpModeOff;
+
+  /// No description provided for @warpModeOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP isn\'t used.'**
+  String get warpModeOffHint;
+
+  /// Home page, after a connect through WARP was given up (the proxy is off again).
+  ///
+  /// In en, this message translates to:
+  /// **'WARP couldn\'t connect. Try again.'**
+  String get failWarpGaveUp;
 }
 
 class _AppLocalizationsDelegate

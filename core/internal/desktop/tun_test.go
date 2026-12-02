@@ -3,6 +3,8 @@ package desktop
 import (
 	"context"
 	"net"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -15,6 +17,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/service"
 	"github.com/armanlife/arman-vpn-client/core/internal/tunapi"
 	"github.com/armanlife/arman-vpn-client/core/internal/version"
+	"github.com/armanlife/arman-vpn-client/core/internal/warp"
 )
 
 // fakeHost is the daemon as tunSync sees it, recording what it was told.
@@ -226,6 +229,12 @@ func TestTheTUNFollowsTheModeInOrder(t *testing.T) {
 // when they change while the TUN runs; a program whose call it refused
 // reaches the daemon. A service of protocol 1 is sent no programs message.
 func TestTheServiceGetsTheProgramsThatSkipTheVPN(t *testing.T) {
+	engine := filepath.Join(t.TempDir(), "aether")
+	if err := os.WriteFile(engine, nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	warp.SetBinary(engine)
+	t.Cleanup(func() { warp.SetBinary("") })
 	host, svc := setup(t, true)
 	host.setPrograms(config.TunProgram{Name: "steam.exe"})
 	changed, closed := make(chan []tunapi.Program, 1), make(chan struct{})
@@ -233,10 +242,10 @@ func TestTheServiceGetsTheProgramsThatSkipTheVPN(t *testing.T) {
 		expect(t, c, tunapi.TypeHello)
 		c.Send(tunapi.Hello("2.0.0"))
 		open := expect(t, c, tunapi.TypeOpen)
-		if want := []tunapi.Program{{Name: "steam.exe"}}; !slices.Equal(open.Programs, want) {
+		if want := []tunapi.Program{{Name: "steam.exe"}, {Name: "aether"}}; !slices.Equal(open.Programs, want) {
 			t.Errorf("opened with %+v, want %+v", open.Programs, want)
 		}
-		c.Send(tunapi.Message{Type: tunapi.TypeOpened, Interface: &tunapi.Interface{Name: "Arman VPN", Index: 7, LUID: 9}})
+		c.Send(tunapi.Message{Type: tunapi.TypeOpened, Interface: &tunapi.Interface{Name: "AMiR VPN", Index: 7, LUID: 9}})
 		expect(t, c, tunapi.TypeRoute)
 		c.Send(tunapi.Message{Type: tunapi.TypeRouted})
 		c.Send(tunapi.Message{Type: tunapi.TypeUDPRefused, Program: "Discord.exe", Path: `C:\Apps\Discord.exe`})
@@ -255,7 +264,7 @@ func TestTheServiceGetsTheProgramsThatSkipTheVPN(t *testing.T) {
 	host.setPrograms(config.TunProgram{Name: "steam.exe"}, config.TunProgram{Name: "Telegram.exe", UDPOnly: true})
 	select {
 	case got := <-changed:
-		if want := []tunapi.Program{{Name: "steam.exe"}, {Name: "Telegram.exe", UDPOnly: true}}; !slices.Equal(got, want) {
+		if want := []tunapi.Program{{Name: "steam.exe"}, {Name: "Telegram.exe", UDPOnly: true}, {Name: "aether"}}; !slices.Equal(got, want) {
 			t.Errorf("changed to %+v, want %+v", got, want)
 		}
 	case <-time.After(5 * time.Second):
@@ -278,7 +287,7 @@ func TestTheServiceGetsTheProgramsThatSkipTheVPN(t *testing.T) {
 		expect(t, c, tunapi.TypeHello)
 		c.Send(tunapi.Message{Type: tunapi.TypeHello, Protocol: 1, MinProtocol: 1, Version: "2.0.0"})
 		expect(t, c, tunapi.TypeOpen)
-		c.Send(tunapi.Message{Type: tunapi.TypeOpened, Interface: &tunapi.Interface{Name: "Arman VPN", Index: 7, LUID: 9}})
+		c.Send(tunapi.Message{Type: tunapi.TypeOpened, Interface: &tunapi.Interface{Name: "AMiR VPN", Index: 7, LUID: 9}})
 		expect(t, c, tunapi.TypeRoute)
 		c.Send(tunapi.Message{Type: tunapi.TypeRouted})
 		m, _ := c.Receive()

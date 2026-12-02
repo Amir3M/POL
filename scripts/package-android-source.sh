@@ -22,6 +22,20 @@ mkdir -p "$notices/go"
 )
 unzip -p "$apk" assets/flutter_assets/NOTICES.Z | gzip -dc > "$notices/Flutter-NOTICES.txt"
 
+# The WARP helper ships separate notices for the library set in each build.
+# Preview builds without the helper keep their original notice inventory.
+unzip -Z1 "$apk" > "$package_tmp/apk-entries"
+if grep -Fxq 'lib/arm64-v8a/libaether.so' "$package_tmp/apk-entries"; then
+    for target in android-arm64-v8a android-armeabi-v7a android-x86_64 windows-x64 linux-amd64; do
+        directory="$POL_REPO_ROOT/third_party/aether/$target/LICENSES"
+        for name in aether-LICENSE.txt THIRD-PARTY-NOTICES.txt; do
+            test -s "$directory/$name" || pol_error "Missing WARP engine notice: $target/$name"
+            install -D -m 0644 "$directory/$name" "$notices/aether/$target/$name"
+        done
+    done
+    cp "$POL_REPO_ROOT/docs/licenses/AETHER.md" "$notices/aether/README.md"
+fi
+
 # The binding generator contributes its Java and Go runtime to the AAR.
 cp "$(go env GOROOT)/LICENSE" "$notices/go/LICENSE"
 modules="$package_tmp/go-modules"

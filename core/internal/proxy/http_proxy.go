@@ -52,7 +52,7 @@ func (s *SOCKSServer) serveHTTP(client *bufferedConn, clientAddr string, start t
 	}
 	if s.Auth != nil && !s.Auth.matchBasic(req.Header.Get("Proxy-Authorization")) {
 		logx.Warn("HTTP proxy client rejected: %s client=%s", errSOCKSAuth, clientAddr)
-		writeHTTPError(client, http.StatusProxyAuthRequired, "The proxy needs the username and password set in Settings.", `Basic realm="Arman VPN"`)
+		writeHTTPError(client, http.StatusProxyAuthRequired, "The proxy needs the username and password set in Settings.", `Basic realm="AMiR VPN"`)
 		return
 	}
 	if s.handshakeTimeout > 0 {
@@ -113,7 +113,7 @@ func (s *SOCKSServer) openTarget(client net.Conn, target, clientAddr, inbound st
 			host, _, _ := net.SplitHostPort(target)
 			s.Notices.record(NoticeLoop, "", host)
 			if warn {
-				logx.Warn("a loop: this program's own connections come back to its proxy as a client's (client=%s target=%s), so nothing connects; a program sends this program's own traffic into the proxy: in PassWall2 turn Localhost Proxy off, in another VPN program's TUN mode let arman-vpn-core connect directly", clientAddr, logx.Target(target))
+				logx.Warn("a loop: this program's own connections come back to its proxy as a client's (client=%s target=%s), so nothing connects; a program sends this program's own traffic into the proxy: in PassWall2 turn Localhost Proxy off, in another VPN program's TUN mode allow the AMiR VPN core process to connect directly", clientAddr, logx.Target(target))
 			}
 		}
 	}
@@ -142,6 +142,10 @@ func (s *SOCKSServer) openTarget(client net.Conn, target, clientAddr, inbound st
 	// is logged stand for the rest, and every failure is still at Debug.
 	reason := logx.Err(err)
 	host, port, _ := net.SplitHostPort(target)
+	var warpErr *WarpError
+	if errors.As(err, &warpErr) {
+		reason = warpErr.Reason()
+	}
 	refused := portRefused(target, err)
 	if refused {
 		s.Notices.record(NoticePort, port, host)

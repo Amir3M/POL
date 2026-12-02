@@ -1002,7 +1002,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get upstreamProxyOn => 'Proxy upstream aktif';
 
   @override
-  String get upstreamProxyAddress => 'Alamat proxy SOCKS5';
+  String get upstreamProxyAddress => 'Alamat proxy';
 
   @override
   String get upstreamProxyPort => 'Port';
@@ -1780,4 +1780,107 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'Pengujian berakhir sebelum hasil lengkap diterima.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'Saat jaringan Anda memblokir Mozilla, koneksi melewati WARP dari Cloudflare.';
+
+  @override
+  String get warpUnavailable => 'WARP tidak disertakan dalam versi ini.';
+
+  @override
+  String get warpServer => 'Server WARP';
+
+  @override
+  String get warpSitesSee => 'Yang dilihat situs';
+
+  @override
+  String get warpLog => 'Log WARP';
+
+  @override
+  String get warpHelped => 'Tersambung melalui WARP';
+
+  @override
+  String get warpNetwork => 'Jaringan Anda';
+
+  @override
+  String get warpTest => 'Uji WARP';
+
+  @override
+  String get warpTesting => 'Menguji…';
+
+  @override
+  String get warpTestFailed => 'Tidak berfungsi';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'Jalur keluar WARP sendiri';
+
+  @override
+  String get warpLogCopy => 'Salin log';
+
+  @override
+  String get warpLogClear => 'Hapus log';
+
+  @override
+  String get warpPath => 'Jalur koneksi';
+
+  @override
+  String get warpOnlyWarnTitle => 'Pakai WARP saja?';
+
+  @override
+  String get warpOnlyWarn =>
+      'Mozilla tidak akan dipakai, dan semua koneksi lewat WARP. Anda yakin?';
+
+  @override
+  String get warpOnlyConfirm => 'Nyalakan';
+
+  @override
+  String get failWarp => 'WARP sedang mencari jalur koneksi. Harap tunggu.';
+
+  @override
+  String get upstreamProxyTest => 'Uji';
+
+  @override
+  String get upstreamProxyWorks => 'Proxy berfungsi';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'Tidak ada balasan melalui proxy ini. Periksa alamat, port, dan info masuknya.';
+
+  @override
+  String get warpMode => 'Mode WARP';
+
+  @override
+  String get warpModeAuto => 'Otomatis';
+
+  @override
+  String get warpModeAutoHint =>
+      'Terhubung langsung ke Mozilla dulu, lalu lewat WARP jika gagal.';
+
+  @override
+  String get warpModeAlways => 'Selalu lewat WARP';
+
+  @override
+  String get warpModeAlwaysHint => 'Koneksi ke Mozilla selalu lewat WARP.';
+
+  @override
+  String get warpModeOnly => 'Hanya WARP';
+
+  @override
+  String get warpModeOnlyHint => 'Mozilla dilewati dan semuanya lewat WARP.';
+
+  @override
+  String get warpModeOff => 'Mati';
+
+  @override
+  String get warpModeOffHint => 'WARP tidak dipakai.';
+
+  @override
+  String get failWarpGaveUp => 'WARP gagal tersambung. Coba lagi.';
 }

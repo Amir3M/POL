@@ -1008,7 +1008,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get upstreamProxyOn => 'A felsőbb szintű proxy be van kapcsolva';
 
   @override
-  String get upstreamProxyAddress => 'SOCKS5-proxy címe';
+  String get upstreamProxyAddress => 'Proxy címe';
 
   @override
   String get upstreamProxyPort => 'Port';
@@ -1795,4 +1795,109 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'A teszt a teljes eredmény beérkezése előtt véget ért.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'Ha a hálózata blokkolja a Mozillát, a kapcsolat a Cloudflare WARP-ján keresztül megy.';
+
+  @override
+  String get warpUnavailable => 'Ez a verzió nem tartalmazza a WARP-ot.';
+
+  @override
+  String get warpServer => 'WARP-szerver';
+
+  @override
+  String get warpSitesSee => 'Amit az oldalak látnak';
+
+  @override
+  String get warpLog => 'WARP-napló';
+
+  @override
+  String get warpHelped => 'WARP-on keresztül csatlakozva';
+
+  @override
+  String get warpNetwork => 'Az Ön hálózata';
+
+  @override
+  String get warpTest => 'WARP tesztelése';
+
+  @override
+  String get warpTesting => 'Tesztelés…';
+
+  @override
+  String get warpTestFailed => 'Nem működött';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'A WARP saját kijárata';
+
+  @override
+  String get warpLogCopy => 'Napló másolása';
+
+  @override
+  String get warpLogClear => 'Napló törlése';
+
+  @override
+  String get warpPath => 'A kapcsolat útja';
+
+  @override
+  String get warpOnlyWarnTitle => 'Csak WARP legyen?';
+
+  @override
+  String get warpOnlyWarn =>
+      'A Mozilla nem lesz használatban, és minden kapcsolat WARP-on át megy. Biztos?';
+
+  @override
+  String get warpOnlyConfirm => 'Bekapcsolás';
+
+  @override
+  String get failWarp => 'A WARP utat keres a csatlakozáshoz. Kérjük, várjon.';
+
+  @override
+  String get upstreamProxyTest => 'Teszt';
+
+  @override
+  String get upstreamProxyWorks => 'A proxy működik';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'Ezen a proxyn át nem jött válasz. Ellenőrizze a címet, a portot és a belépési adatokat.';
+
+  @override
+  String get warpMode => 'WARP mód';
+
+  @override
+  String get warpModeAuto => 'Automatikus';
+
+  @override
+  String get warpModeAutoHint =>
+      'Először közvetlenül a Mozillához csatlakozik, ha az nem sikerül, WARP-on át.';
+
+  @override
+  String get warpModeAlways => 'Mindig WARP-on át';
+
+  @override
+  String get warpModeAlwaysHint =>
+      'A Mozillához vezető kapcsolat mindig WARP-on át megy.';
+
+  @override
+  String get warpModeOnly => 'Csak WARP';
+
+  @override
+  String get warpModeOnlyHint =>
+      'A Mozilla kimarad, és minden WARP-on át megy.';
+
+  @override
+  String get warpModeOff => 'Ki';
+
+  @override
+  String get warpModeOffHint => 'A WARP nincs használatban.';
+
+  @override
+  String get failWarpGaveUp => 'A WARP nem tudott csatlakozni. Próbálja újra.';
 }

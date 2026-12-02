@@ -1010,7 +1010,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get upstreamProxyOn => 'Proxy ascendente activado';
 
   @override
-  String get upstreamProxyAddress => 'Dirección SOCKS5';
+  String get upstreamProxyAddress => 'Dirección del proxy';
 
   @override
   String get upstreamProxyPort => 'Puerto';
@@ -1793,4 +1793,109 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get relayTestInterrupted =>
       'La prueba terminó antes de recibir un resultado completo.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'Cuando tu red bloquea Mozilla, la conexión pasa por WARP de Cloudflare.';
+
+  @override
+  String get warpUnavailable => 'WARP no está incluido en esta versión.';
+
+  @override
+  String get warpServer => 'Servidor de WARP';
+
+  @override
+  String get warpSitesSee => 'Los sitios ven';
+
+  @override
+  String get warpLog => 'Registro de WARP';
+
+  @override
+  String get warpHelped => 'Conectado mediante WARP';
+
+  @override
+  String get warpNetwork => 'Tu red';
+
+  @override
+  String get warpTest => 'Probar WARP';
+
+  @override
+  String get warpTesting => 'Probando…';
+
+  @override
+  String get warpTestFailed => 'No funcionó';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'Salida propia de WARP';
+
+  @override
+  String get warpLogCopy => 'Copiar el registro';
+
+  @override
+  String get warpLogClear => 'Borrar el registro';
+
+  @override
+  String get warpPath => 'Ruta de la conexión';
+
+  @override
+  String get warpOnlyWarnTitle => '¿Usar solo WARP?';
+
+  @override
+  String get warpOnlyWarn =>
+      'No se usará Mozilla y todas las conexiones pasarán por WARP. ¿Seguro?';
+
+  @override
+  String get warpOnlyConfirm => 'Activar';
+
+  @override
+  String get failWarp =>
+      'WARP está buscando una vía de conexión. Espere, por favor.';
+
+  @override
+  String get upstreamProxyTest => 'Probar';
+
+  @override
+  String get upstreamProxyWorks => 'El proxy funciona';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'No llegó respuesta a través de este proxy. Revise la dirección, el puerto y el inicio de sesión.';
+
+  @override
+  String get warpMode => 'Modo WARP';
+
+  @override
+  String get warpModeAuto => 'Automático';
+
+  @override
+  String get warpModeAutoHint =>
+      'Primero se conecta a Mozilla directamente y, si falla, a través de WARP.';
+
+  @override
+  String get warpModeAlways => 'Siempre a través de WARP';
+
+  @override
+  String get warpModeAlwaysHint =>
+      'La conexión con Mozilla siempre pasa por WARP.';
+
+  @override
+  String get warpModeOnly => 'Solo WARP';
+
+  @override
+  String get warpModeOnlyHint => 'Se omite Mozilla y todo pasa por WARP.';
+
+  @override
+  String get warpModeOff => 'Desactivado';
+
+  @override
+  String get warpModeOffHint => 'No se usa WARP.';
+
+  @override
+  String get failWarpGaveUp => 'WARP no pudo conectarse. Inténtelo de nuevo.';
 }

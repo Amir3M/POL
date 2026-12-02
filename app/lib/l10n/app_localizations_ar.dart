@@ -1000,7 +1000,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upstreamProxyOn => 'بروكسي المنبع قيد التشغيل';
 
   @override
-  String get upstreamProxyAddress => 'عنوان بروكسي SOCKS5';
+  String get upstreamProxyAddress => 'عنوان البروكسي';
 
   @override
   String get upstreamProxyPort => 'المنفذ';
@@ -1788,4 +1788,107 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get relayTestInterrupted => 'انتهى الاختبار قبل استلام نتيجة كاملة.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'عندما تحجب شبكتك Mozilla، يمر الاتصال عبر WARP من Cloudflare.';
+
+  @override
+  String get warpUnavailable => 'WARP غير مضمّن في هذا الإصدار.';
+
+  @override
+  String get warpServer => 'خادم WARP';
+
+  @override
+  String get warpSitesSee => 'ما تراه المواقع';
+
+  @override
+  String get warpLog => 'سجل WARP';
+
+  @override
+  String get warpHelped => 'متصل عبر WARP';
+
+  @override
+  String get warpNetwork => 'شبكتك';
+
+  @override
+  String get warpTest => 'اختبار WARP';
+
+  @override
+  String get warpTesting => 'جارٍ الاختبار…';
+
+  @override
+  String get warpTestFailed => 'لم ينجح';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'مخرج WARP نفسه';
+
+  @override
+  String get warpLogCopy => 'نسخ السجل';
+
+  @override
+  String get warpLogClear => 'مسح السجل';
+
+  @override
+  String get warpPath => 'مسار الاتصال';
+
+  @override
+  String get warpOnlyWarnTitle => 'استخدام WARP فقط؟';
+
+  @override
+  String get warpOnlyWarn =>
+      'لن يُستخدم Mozilla، وستمر كل الاتصالات عبر WARP. هل أنت متأكد؟';
+
+  @override
+  String get warpOnlyConfirm => 'تشغيل';
+
+  @override
+  String get failWarp => 'يبحث WARP عن طريق للاتصال. يرجى الانتظار.';
+
+  @override
+  String get upstreamProxyTest => 'اختبار';
+
+  @override
+  String get upstreamProxyWorks => 'البروكسي يعمل';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'لم يصل أي رد عبر هذا البروكسي. تحقق من العنوان والمنفذ وبيانات الدخول.';
+
+  @override
+  String get warpMode => 'وضع WARP';
+
+  @override
+  String get warpModeAuto => 'تلقائي';
+
+  @override
+  String get warpModeAutoHint =>
+      'يتصل بـ Mozilla مباشرة أولا، وعبر WARP إذا فشل ذلك.';
+
+  @override
+  String get warpModeAlways => 'دائما عبر WARP';
+
+  @override
+  String get warpModeAlwaysHint => 'يمر الاتصال بـ Mozilla دائما عبر WARP.';
+
+  @override
+  String get warpModeOnly => 'WARP فقط';
+
+  @override
+  String get warpModeOnlyHint => 'يتم تجاوز Mozilla ويمر كل شيء عبر WARP.';
+
+  @override
+  String get warpModeOff => 'متوقف';
+
+  @override
+  String get warpModeOffHint => 'لا يُستخدم WARP.';
+
+  @override
+  String get failWarpGaveUp => 'تعذّر اتصال WARP. حاول مرة أخرى.';
 }

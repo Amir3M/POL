@@ -128,7 +128,10 @@ type StatusView struct {
 	// app says so at once instead of waiting for a test to fail.
 	NoNetwork bool `json:"no_network,omitempty"`
 	// UpstreamProxy is the address of the user's SOCKS5 proxy while it is on.
-	UpstreamProxy string               `json:"upstream_proxy,omitempty"`
+	UpstreamProxy string `json:"upstream_proxy,omitempty"`
+	// Warp is the WARP engine: whether this build has it, and, while
+	// network.warp_enabled is on, whether its tunnel works now.
+	Warp          WarpStatus           `json:"warp"`
 	SelectionName string               `json:"selection_name,omitempty"`
 	Pass          *proxy.RuntimeStatus `json:"pass,omitempty"`
 	ActiveAccount *AccountView         `json:"active_account,omitempty"`
@@ -216,6 +219,7 @@ func (d *Daemon) StatusView() (StatusView, error) {
 	view.NetworkChangedAt = d.networkChangedAt
 	view.NoNetwork = netstate.ReportedDown()
 	view.UpstreamProxy = cfg.Network.UpstreamProxyInUse()
+	view.Warp = warpStatus(cfg.Network)
 	if code := strings.ToUpper(cfg.Proxy.Country); len(code) == 2 {
 		view.SelectionName = d.countryNameLocked(code)
 	}
@@ -771,6 +775,10 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 		logx.Warn("connection test failed reason=%s err=%s", why, result.Error)
 		return result
 	}
+	if !warpActive.Load() {
+		// Mozilla works now: WARP's identity is made for a day it does not.
+		go d.provisionWarp()
+	}
 	// The app asks for a test as the proxy connects, right after the one
 	// the proxy runs itself: the same answer again is not logged twice.
 	logPass := logx.Info
@@ -1027,4 +1035,19 @@ func hostIsLoopbackListen(addr string) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+// WarpStatus is WARP's state in GET /api/status: whether this build has the
+// engine, whether WARP may be used (network.warp_enabled), whether the
+// connections go through it now, and whether its tunnel works.
+type WarpStatus struct {
+	Available bool `json:"available"`
+	// Only: everything goes through WARP alone, never Mozilla.
+	Only   bool `json:"only"`
+	On     bool `json:"on"`
+	Active bool `json:"active"`
+	Ready  bool `json:"ready"`
+	// Starting: a connection waits for WARP to come up (a search on a new
+	// network can take a minute or two).
+	Starting bool `json:"starting,omitempty"`
 }

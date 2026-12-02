@@ -239,7 +239,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reasonSignInConfirm =>
-      'Mozilla می‌خواهد ورود تایید شود: «ورود دوباره» را بزنید (فقط کد لازم است).';
+      'موزیلا می‌خواهد ورود تایید شود: «ورود دوباره» را بزنید (فقط کد لازم است).';
 
   @override
   String reasonSignInFailed(String detail) {
@@ -258,7 +258,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reasonNotEntitled =>
-      'Mozilla این حساب را نپذیرفت؛ بعدا دوباره تلاش می‌شود.';
+      'موزیلا این حساب را نپذیرفت؛ بعدا دوباره تلاش می‌شود.';
 
   @override
   String get more => 'بیشتر';
@@ -348,7 +348,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String stepEmailCode(String email) {
-    return 'Mozilla یک کد به $email فرستاد. آن را اینجا وارد کنید.';
+    return 'موزیلا یک کد به $email فرستاد. آن را اینجا وارد کنید.';
   }
 
   @override
@@ -356,7 +356,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String stepUnblockCode(String email) {
-    return 'Mozilla این ورود را غیرعادی می‌داند و یک کد رفع مسدودی به $email فرستاد. آن را اینجا وارد کنید.';
+    return 'موزیلا این ورود را غیرعادی می‌داند و یک کد رفع مسدودی به $email فرستاد. آن را اینجا وارد کنید.';
   }
 
   @override
@@ -364,7 +364,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String stepEmailLink(String email) {
-    return 'لینک تاییدی را که Mozilla به $email فرستاد باز کنید. ادامه کار خودکار است.';
+    return 'لینک تاییدی را که موزیلا به $email فرستاد باز کنید. ادامه کار خودکار است.';
   }
 
   @override
@@ -378,7 +378,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get signInNoAccountHint =>
-      'ایمیل را بررسی کنید، یا با همین ایمیل یک Firefox Account رایگان در سایت Mozilla بسازید، آن را از صندوق ایمیلتان تایید کنید و بعد اینجا اضافه‌اش کنید.';
+      'ایمیل را بررسی کنید، یا با همین ایمیل یک Firefox Account رایگان در سایت موزیلا بسازید، آن را از صندوق ایمیلتان تایید کنید و بعد اینجا اضافه‌اش کنید.';
 
   @override
   String get createAccountButton => 'ساخت Firefox Account';
@@ -399,11 +399,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get signInUnblockRejected =>
-      'کد رفع مسدودی پذیرفته نشد. کد آخرین ایمیل Mozilla را وارد کنید.';
+      'کد رفع مسدودی پذیرفته نشد. کد آخرین ایمیل موزیلا را وارد کنید.';
 
   @override
   String get signInWrongCode =>
-      'کد اشتباه است یا منقضی شده. کد آخرین ایمیل Mozilla را وارد کنید؛ با ارسال کد جدید، کد قبلی دیگر کار نمی‌کند.';
+      'کد اشتباه است یا منقضی شده. کد آخرین ایمیل موزیلا را وارد کنید؛ با ارسال کد جدید، کد قبلی دیگر کار نمی‌کند.';
 
   @override
   String get signInWrongTotp =>
@@ -418,7 +418,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get signInNetwork =>
-      'به Mozilla وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.';
+      'به موزیلا وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.';
 
   @override
   String get coreConnecting => 'در حال اتصال به هسته…';
@@ -659,7 +659,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String noticePort(String port) {
-    return 'پروکسی Mozilla به پورت $port وصل نمی‌شود. فقط پورت‌های 80، 443، 8080 و 8443 از VPN عبور می‌کنند.';
+    return 'پروکسی موزیلا به پورت $port وصل نمی‌شود. فقط پورت‌های 80، 443، 8080 و 8443 از VPN عبور می‌کنند.';
   }
 
   @override
@@ -680,10 +680,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get modeFastest => 'سریع‌ترین';
 
   @override
-  String get modeRecommendedHint => 'Mozilla مکان را برایتان انتخاب می‌کند.';
+  String get modeRecommendedHint => 'موزیلا لوکیشن را برایتان انتخاب می‌کند.';
 
   @override
-  String get modeFastestHint => 'مکانی با کمترین تاخیر در هر اتصال.';
+  String get modeFastestHint => 'لوکیشنی با کمترین تاخیر در هر اتصال.';
 
   @override
   String get testDelay => 'تست تاخیر واقعی';
@@ -709,7 +709,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noServers =>
-      'هنوز سروری نیست. وقتی هسته به Mozilla وصل شود، سرورها نمایش داده می‌شوند.';
+      'هنوز سروری نیست. وقتی هسته به موزیلا وصل شود، سرورها نمایش داده می‌شوند.';
 
   @override
   String get levelAll => 'همه';
@@ -926,7 +926,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get portRefusedNote => 'پروکسی Mozilla به این پورت وصل نمی‌شود.';
+  String get portRefusedNote => 'پروکسی موزیلا به این پورت وصل نمی‌شود.';
 
   @override
   String get sectionAdvanced => 'پیشرفته';
@@ -994,7 +994,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get upstreamProxyOn => 'پروکسی بالادستی روشن است';
 
   @override
-  String get upstreamProxyAddress => 'آدرس پروکسی SOCKS5';
+  String get upstreamProxyAddress => 'آدرس پروکسی';
 
   @override
   String get upstreamProxyPort => 'پورت';
@@ -1230,7 +1230,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get recommendedLocation => 'مکان پیشنهادی';
+  String get recommendedLocation => 'لوکیشن پیشنهادی';
 
   @override
   String dataLeftOf(String limit) {
@@ -1238,7 +1238,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get homeLocation => 'مکان';
+  String get homeLocation => 'لوکیشن';
 
   @override
   String get connectedTo => 'متصل به';
@@ -1310,11 +1310,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get failUnreachable =>
-      'اتصال به سرورهای Mozilla برقرار نشد. اینترنت دیگری را امتحان کنید.';
+      'اتصال به سرورهای موزیلا برقرار نشد. اینترنت دیگری را امتحان کنید.';
 
   @override
   String get failUpstreamProxy =>
-      'اتصال به Mozilla از طریق پروکسی بالادستی برقرار نشد. روشن بودن پروکسی را بررسی کنید.';
+      'اتصال به موزیلا از طریق پروکسی بالادستی برقرار نشد. روشن بودن پروکسی را بررسی کنید.';
 
   @override
   String get failInsideVpn =>
@@ -1322,14 +1322,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get failRefused =>
-      'سرور Mozilla اتصال را رد کرد. چند دقیقه دیگر دوباره امتحان کنید.';
+      'سرور موزیلا اتصال را رد کرد. چند دقیقه دیگر دوباره امتحان کنید.';
 
   @override
   String get failLocationRefused =>
       'این کشور برای حساب شما باز نیست. کشور دیگری انتخاب کنید.';
 
   @override
-  String get useRecommendedLocation => 'استفاده از مکان پیشنهادی';
+  String get useRecommendedLocation => 'استفاده از لوکیشن پیشنهادی';
 
   @override
   String exitMismatch(String exit, String chosen) {
@@ -1345,14 +1345,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get failNotEntitled =>
-      'این حساب از طرف Mozilla اجازه VPN ندارد. حساب دیگری اضافه کنید.';
+      'این حساب از طرف موزیلا اجازه VPN ندارد. حساب دیگری اضافه کنید.';
 
   @override
-  String get failRegion => 'سرویس Mozilla در کشور شما ارائه نمی‌شود.';
+  String get failRegion => 'سرویس موزیلا در کشور شما ارائه نمی‌شود.';
 
   @override
   String get failServer =>
-      'سرویس Mozilla موقتا مشکل دارد. برنامه خودش دوباره تلاش می‌کند.';
+      'سرویس موزیلا موقتا مشکل دارد. برنامه خودش دوباره تلاش می‌کند.';
 
   @override
   String get failNoAccount => 'هیچ حسابی آماده نیست. صفحه حساب‌ها را باز کنید.';
@@ -1457,7 +1457,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get autoSection => 'خودکار';
 
   @override
-  String get locationsSection => 'مکان‌ها';
+  String get locationsSection => 'لوکیشن‌ها';
 
   @override
   String get dnsSummaryOk => 'DNS رمزنگاری‌شده کار می‌کند';
@@ -1766,4 +1766,107 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get relayTestInterrupted => 'تست پیش از دریافت نتیجه کامل متوقف شد.';
+
+  @override
+  String get warp => 'WARP';
+
+  @override
+  String get warpHint =>
+      'وقتی موزیلا در اینترنت شما مسدود شده باشد، اتصال از طریق WARP کلودفلر برقرار می‌شود.';
+
+  @override
+  String get warpUnavailable => 'WARP در این نسخه نیست.';
+
+  @override
+  String get warpServer => 'سرور WARP';
+
+  @override
+  String get warpSitesSee => 'کشوری که سایت‌ها می‌بینند';
+
+  @override
+  String get warpLog => 'لاگ WARP';
+
+  @override
+  String get warpHelped => 'با کمک WARP وصل شد';
+
+  @override
+  String get warpNetwork => 'اینترنت شما';
+
+  @override
+  String get warpTest => 'تست WARP';
+
+  @override
+  String get warpTesting => 'در حال تست…';
+
+  @override
+  String get warpTestFailed => 'کار نکرد';
+
+  @override
+  String get connRouteWarp => 'WARP';
+
+  @override
+  String get warpExit => 'خروجی خود WARP';
+
+  @override
+  String get warpLogCopy => 'کپی لاگ';
+
+  @override
+  String get warpLogClear => 'پاک کردن لاگ';
+
+  @override
+  String get warpPath => 'مسیر اتصال';
+
+  @override
+  String get warpOnlyWarnTitle => 'فقط WARP روشن شود؟';
+
+  @override
+  String get warpOnlyWarn =>
+      'از موزیلا استفاده نمی‌شود و همه کانکشن‌ها از WARP می‌روند. مطمئن هستید؟';
+
+  @override
+  String get warpOnlyConfirm => 'روشن شود';
+
+  @override
+  String get failWarp => 'WARP در حال پیدا کردن راه اتصال است. لطفا صبر کنید.';
+
+  @override
+  String get upstreamProxyTest => 'تست';
+
+  @override
+  String get upstreamProxyWorks => 'پروکسی کار می‌کند';
+
+  @override
+  String get upstreamProxyNoAnswer =>
+      'از این پروکسی جوابی نیامد. آدرس، پورت و نام کاربری و رمز را بررسی کنید.';
+
+  @override
+  String get warpMode => 'حالت WARP';
+
+  @override
+  String get warpModeAuto => 'خودکار';
+
+  @override
+  String get warpModeAutoHint =>
+      'اول مستقیم به موزیلا وصل می‌شود؛ اگر نشد، از WARP.';
+
+  @override
+  String get warpModeAlways => 'همیشه از WARP';
+
+  @override
+  String get warpModeAlwaysHint => 'اتصال به موزیلا همیشه از WARP می‌گذرد.';
+
+  @override
+  String get warpModeOnly => 'فقط WARP';
+
+  @override
+  String get warpModeOnlyHint => 'موزیلا کنار می‌رود و همه چیز از WARP می‌رود.';
+
+  @override
+  String get warpModeOff => 'خاموش';
+
+  @override
+  String get warpModeOffHint => 'از WARP استفاده نمی‌شود.';
+
+  @override
+  String get failWarpGaveUp => 'WARP وصل نشد. دوباره امتحان کنید.';
 }
