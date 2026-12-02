@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: amir-vpn-stable-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -26,6 +26,12 @@ jobs:
           test -n "$version"
           tag="v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          head_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)"
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is already on the release branch."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')"
           latest="$(printf '%s\n' "$tags" | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/' | sort -V | tail -n 1)"
@@ -513,6 +519,7 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           tag="v$VERSION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
           existing_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
             --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")"
           if [[ -z "$existing_ref" ]]; then
