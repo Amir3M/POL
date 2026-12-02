@@ -207,6 +207,7 @@ jobs:
           script: |
             adb install out/amir-vpn-android.apk
             adb shell pm path com.polvpn.app.debug | grep -F 'base.apk'
+            adb shell 'apk=$(pm path com.polvpn.app.debug) && apk=${apk#package:} && exec "${apk%/base.apk}/lib/x86_64/libaether.so" help' | grep -F 'Usage:'
       - name: Run the signed release APK and capture Android screenshots
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -217,11 +218,8 @@ jobs:
           disable-animations: true
           script: |
             python3 scripts/smoke-android-home.py out/amir-vpn-android.apk android-smoke
-            adb push third_party/aether/android-x86_64/aether /data/local/tmp/amir-aether
-            adb shell chmod 700 /data/local/tmp/amir-aether
-            adb shell /data/local/tmp/amir-aether help > android-smoke/warp-engine-help.txt
+            adb shell 'apk=$(pm path com.polvpn.app.debug) && apk=${apk#package:} && exec "${apk%/base.apk}/lib/x86_64/libaether.so" help' > android-smoke/warp-engine-help.txt
             grep -F 'Usage:' android-smoke/warp-engine-help.txt
-            adb shell rm -f /data/local/tmp/amir-aether
       - name: Save Android screenshots
         if: always()
         uses: actions/upload-artifact@v7
