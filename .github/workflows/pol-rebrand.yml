@@ -408,6 +408,11 @@ jobs:
           engine=/usr/lib/amir-vpn/core/aether
           test -x "$engine"
           cmp "$engine" third_party/aether/linux-amd64/aether
+          for notice in aether-LICENSE.txt THIRD-PARTY-NOTICES.txt; do
+            original="third_party/aether/linux-amd64/LICENSES/$notice"
+            cmp "$original" "/usr/lib/amir-vpn/core/Aether-LICENSES/$notice"
+            tar -xOf out/amir-vpn-linux-x64.tar.gz "amir-vpn/core/Aether-LICENSES/$notice" | cmp - "$original"
+          done
           "$engine" help > "$RUNNER_TEMP/aether-help.txt" 2>&1
           grep -F 'Usage:' "$RUNNER_TEMP/aether-help.txt"
       - name: Verify the installed Debian update key
