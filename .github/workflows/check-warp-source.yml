@@ -1,0 +1,31 @@
+name: Verify the WARP source and release definition
+on:
+  push:
+    branches: [codex/verify-warp-v1.0.7]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Parse release, build and WARP workflow definitions
+        run: |
+          ruby -ryaml -e 'ARGV.each { |f| YAML.parse_file(f); puts f }' \
+            .github/workflows/pol-rebrand.yml .github/workflows/build.yml .github/actions/warp-engine/action.yml
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - name: Verify the fallback and data path on Linux
+        working-directory: core
+        run: go test -count=1 -v -run '^TestWarpFallbackCarriesLoopbackTraffic$' ./internal/service
+      - name: Confirm the source archive can be built from the pinned engine tree
+        run: |
+          bash scripts/package-warp-source.sh "$RUNNER_TEMP/warp-source.tar.gz"
+          tar -tzf "$RUNNER_TEMP/warp-source.tar.gz" > "$RUNNER_TEMP/warp-source.list"
+          grep -Fx aether-source/aether/Cargo.lock "$RUNNER_TEMP/warp-source.list"
+          grep -Fx aether-source/AMiR-DISTRIBUTION.md "$RUNNER_TEMP/warp-source.list"
