@@ -1,12 +1,14 @@
 package service
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/armanlife/arman-vpn-client/core/internal/config"
+	"github.com/armanlife/arman-vpn-client/core/internal/proxy"
 	"github.com/armanlife/arman-vpn-client/core/internal/routing"
 )
 
@@ -115,6 +117,13 @@ func TestNetworkChangeReconnects(t *testing.T) {
 	if view.NetworkChangedAt.IsZero() || time.Since(view.NetworkChangedAt) > time.Minute {
 		t.Fatalf("network change time %v", view.NetworkChangedAt)
 	}
+	// NetworkChanged returns before the old transport closes. Wait for the
+	// controller to install the new one before testing its first stream.
+	waitForCondition(t, 5*time.Second, func() bool {
+		data, err := os.ReadFile(d.paths.Status)
+		var status proxy.RuntimeStatus
+		return err == nil && json.Unmarshal(data, &status) == nil && status.Reason == "session_swapped"
+	})
 	if err := lazyEcho(t, view.Proxy.Listen, "after"); err != nil {
 		t.Fatalf("after the change: %v", err)
 	}
