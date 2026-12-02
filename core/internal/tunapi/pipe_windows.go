@@ -13,7 +13,7 @@ import (
 )
 
 // PipeName is the service's named pipe.
-const PipeName = `\\.\pipe\arman-vpn-tun`
+const PipeName = `\\.\pipe\amir-vpn-tun`
 
 // pipeName is PipeName; tests use their own.
 var pipeName = PipeName
@@ -21,7 +21,7 @@ var pipeName = PipeName
 // ServiceName is the Windows service; ExeName its executable, which the app
 // also carries in its core folder.
 const (
-	ServiceName = "ArmanVPNTun"
+	ServiceName = "AMiRVPNTun"
 	ExeName     = "arman-vpn-tun.exe"
 )
 

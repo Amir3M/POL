@@ -296,7 +296,13 @@ class _DesktopHome extends StatelessWidget {
   String get _mode => connectionModeShown(status);
 
   /// The button: off, or on with a test that confirms the connection.
-  Future<void> _power(bool on) async {
+  Future<void> _power(BuildContext context, bool on) async {
+    if (on &&
+        defaultTargetPlatform == TargetPlatform.windows &&
+        status.tunMode &&
+        status.tun?.installed == false) {
+      if (!await installTunService(context, core)) return;
+    }
     await core.setOn(on);
     if (on) _testAfterPowerOn(core);
   }
@@ -389,13 +395,13 @@ class _DesktopHome extends StatelessWidget {
             palette: p,
             on: on,
             accent: accent,
-            busy: core.switchingProxy,
+            busy: core.switchingProxy || core.installingTun || core.removingTun,
             connecting: confirming || status.state.phase == Phase.starting,
             tooltip: on ? l.tapToDisconnect : l.tapToConnect,
             // No account yet: the accounts page, which explains them.
             onPressed: () => status.totalAccounts == 0
                 ? _openAccounts(context, core, settings, onOpenAccounts)
-                : runShowingErrors(context, () => _power(!on)),
+                : runShowingErrors(context, () => _power(context, !on)),
           ),
         ),
         const SizedBox(height: 10),

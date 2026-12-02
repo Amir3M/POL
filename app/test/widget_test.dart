@@ -3527,6 +3527,27 @@ void main() {
       await done(tester, core);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
+    for (final allow in [true, false]) {
+      testWidgets('restored Windows TUN mode asks to install on connect: $allow', (
+        tester,
+      ) async {
+        final (api, core, service) = await pumpTun(
+          tester,
+          mode: 'tun',
+          result: allow ? const TunServiceDone() : const TunServiceCancelled(),
+        );
+        api.on = false;
+        await core.refresh();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Click to connect'));
+        await tester.pumpAndSettle();
+        expect(service.installs, 1);
+        expect(api.on, allow);
+        expect(api.mode, 'tun');
+        await done(tester, core);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+    }
+
     // A Linux desktop without a system proxy setting (not GNOME or KDE)
     // still has TUN mode.
     testWidgets('is offered without a system proxy setting', (tester) async {

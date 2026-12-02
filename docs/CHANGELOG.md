@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6
+
+- Windows now displays **AMiR VPN** as the network name for TUN connections, including after upgrading from 1.0.5. Disconnect and reconnect to create the branded adapter.
+- Windows uses a dedicated AMiR VPN tunnel service. If prompted on first use after upgrading, choose **Install** and approve the Windows administrator prompt.
+
 ## 1.0.5
 
 - Updated the About screen, backup filenames, desktop labels, and documentation to use AMiR VPN branding.

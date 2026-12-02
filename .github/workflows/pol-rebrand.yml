@@ -188,9 +188,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Test Windows update installation
+      - name: Test Windows update installation and TUN service
         working-directory: core
-        run: go test ./internal/update
+        run: go test ./internal/update ./internal/tunapi ./internal/tunservice
+      - name: Verify the Windows network adapter identity across upgrade and reconnect
+        working-directory: core
+        run: go test -tags "e2e with_gvisor" -run '^TestWindowsNetworkIdentity$' -v -count=1 -timeout 4m ./internal/tunservice
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.0
@@ -429,6 +432,10 @@ jobs:
                 '- In-app updates use this repository and verify the release before installation.' ''
             elif [[ "$VERSION" == 1.0.5 ]]; then
               printf '%s\n' '- Consistent AMiR VPN branding across the apps and release downloads.' ''
+            elif [[ "$VERSION" == 1.0.6 ]]; then
+              printf '%s\n' \
+                '- Windows shows AMiR VPN for TUN connections in the system network panel.' \
+                '- After updating, reconnect and approve the Windows prompt if asked to install the AMiR VPN tunnel service.' ''
             fi
             printf 'Source, notices, and signed checksums accompany the downloads under GPL-3.0. Live service connectivity is unverified.\n'
           } > "$RUNNER_TEMP/amir-release-notes.md"

@@ -7,8 +7,11 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// The adapter's description names this program, not sing-tun.
-func init() { tun.TunnelType = "Arman VPN" }
+// WindowsAdapterName is the network name Windows shows for the desktop tunnel.
+// sing-tun also derives Wintun's persistent adapter GUID from this exact name.
+const WindowsAdapterName = "AMiR VPN"
+
+func init() { tun.TunnelType = WindowsAdapterName }
 
 func deviceName(name string) string { return name }
 

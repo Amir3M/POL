@@ -28,8 +28,8 @@ import (
 // its file or put a library beside it. The app carries the same
 // executable in its core folder, and installs it from there.
 const (
-	installFolder = "Arman VPN"
-	displayName   = "AMiR VPN TUN"
+	installFolder = "AMiR VPN Tunnel"
+	displayName   = "AMiR VPN Tunnel"
 	description   = "Runs the TUN mode of AMiR VPN."
 	newExeName    = "arman-vpn-tun.new.exe"
 	oldExeName    = "arman-vpn-tun.old.exe"
@@ -155,7 +155,6 @@ func Install(user string) error {
 		return fmt.Errorf("connecting to the service manager: %w", err)
 	}
 	defer m.Disconnect()
-	removeLegacy(m)
 	s, err := m.OpenService(tunapi.ServiceName)
 	exists := err == nil
 	if exists {
@@ -250,7 +249,6 @@ func Uninstall() error {
 		return fmt.Errorf("connecting to the service manager: %w", err)
 	}
 	defer m.Disconnect()
-	removeLegacy(m)
 	if s, err := m.OpenService(tunapi.ServiceName); err == nil {
 		stopErr := stopService(s)
 		delErr := s.Delete()
@@ -303,7 +301,7 @@ func Cleanup(pid int, dir string) error {
 }
 
 // removeFolder removes the service's folder, never another: only the
-// Arman VPN folder in Program Files.
+// dedicated service folder in Program Files.
 func removeFolder(dir string) error {
 	want, err := InstallDir()
 	if err != nil {
