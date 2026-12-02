@@ -1,0 +1,96 @@
+name: Verify the v1.0.6 Windows TUN service upgrade
+on:
+  push:
+    branches: [codex/verify-windows-tun-v1.0.6]
+permissions:
+  contents: read
+jobs:
+  coexistence:
+    if: github.repository == 'Amir3M/POL'
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Install both published helpers and verify isolated service registration
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $asset = 'amir-vpn-windows-x64.zip'
+          function Get-Helper([string]$tag, [string]$digest) {
+            $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP $tag)
+            gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $asset --dir $dir.FullName
+            if ($LASTEXITCODE) { throw "Download failed: $tag" }
+            $zipPath = Join-Path $dir $asset
+            if ((Get-FileHash -LiteralPath $zipPath).Hash -ne $digest) { throw "Wrong digest: $tag" }
+            $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
+            try {
+              $entry = @($zip.Entries | Where-Object { $_.FullName.Replace('\','/') -ceq 'AMiR VPN/core/arman-vpn-tun.exe' })
+              if ($entry.Count -ne 1) { throw "Missing or ambiguous helper: $tag" }
+              $helper = Join-Path $dir 'arman-vpn-tun.exe'
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry[0], $helper)
+            } finally { $zip.Dispose() }
+            return $helper
+          }
+          
+          function Invoke-Helper([string]$exe, [string[]]$arguments) {
+            $process = Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
+            if (-not $process.WaitForExit(60000)) { throw "Service command timed out: $arguments" }
+            if ($process.ExitCode -ne 0) { throw "Service command exited $($process.ExitCode): $arguments" }
+          }
+          
+          function Assert-PipeVersion([string]$name, [string]$version) {
+            $pipe = [IO.Pipes.NamedPipeClientStream]::new('.', $name, [IO.Pipes.PipeDirection]::InOut, [IO.Pipes.PipeOptions]::Asynchronous)
+            try {
+              $pipe.Connect(5000)
+              $message = [Text.Encoding]::UTF8.GetBytes(('{"type":"hello","protocol":3,"min_protocol":1,"version":"ci"}' + [char]10))
+              $pipe.Write($message, 0, $message.Length)
+              $pipe.Flush()
+              $reader = [IO.StreamReader]::new($pipe)
+              $line = $reader.ReadLineAsync()
+              if (-not $line.Wait(5000)) { throw "No handshake from $name" }
+              $reply = ConvertFrom-Json -InputObject $line.Result
+              if ($reply.type -cne 'hello' -or $reply.version -cne $version) { throw "Unexpected handshake from $name" }
+              Write-Host "$name reported version $version"
+            } finally { $pipe.Dispose() }
+          }
+          
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Use an isolated GitHub-hosted runner' }
+          foreach ($name in 'FirefoxVPNTun','ArmanVPNTun','AMiRVPNTun') {
+            if (Get-Service -Name $name -ErrorAction SilentlyContinue) { throw "Preexisting service: $name" }
+          }
+          foreach ($name in 'Firefox VPN','Arman VPN','AMiR VPN Tunnel') {
+            if (Test-Path -LiteralPath (Join-Path $env:ProgramFiles $name)) { throw "Preexisting folder: $name" }
+          }
+          
+          $previous = Get-Helper 'v1.0.5' '8012963073b6f323cee33b5d8d6b326832478fa0e3e173932a60f9fc8bc07876'
+          $current = Get-Helper 'v1.0.6' 'a9b963e697b5c1b3cbea7bd9538b138062c56b1f8a8b551766d40f19b3ca0e8c'
+          $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $oldExe = Join-Path $env:ProgramFiles 'Arman VPN\arman-vpn-tun.exe'
+          $newExe = Join-Path $env:ProgramFiles 'AMiR VPN Tunnel\arman-vpn-tun.exe'
+          try {
+            Invoke-Helper $previous @('install-as-admin','-user',$sid)
+            $oldHash = (Get-FileHash -LiteralPath $oldExe).Hash
+            $oldService = Get-CimInstance Win32_Service -Filter "Name='ArmanVPNTun'"
+            if ($oldService.State -ne 'Running') { throw 'Previous service failed to start' }
+            Invoke-Helper $current @('install-as-admin','-user',$sid)
+            $newService = Get-CimInstance Win32_Service -Filter "Name='AMiRVPNTun'"
+            if ($newService.State -ne 'Running' -or $newService.DisplayName -cne 'AMiR VPN Tunnel') {
+              throw 'Current service registration is incorrect'
+            }
+            if ((Get-FileHash -LiteralPath $newExe).Hash -ne (Get-FileHash -LiteralPath $current).Hash) {
+              throw 'Installed helper does not match the release helper'
+            }
+            Assert-PipeVersion 'arman-vpn-tun' '1.0.5'
+            Assert-PipeVersion 'amir-vpn-tun' '1.0.6'
+            Invoke-Helper $current @('uninstall-as-admin')
+            if (Get-Service -Name 'AMiRVPNTun' -ErrorAction SilentlyContinue) { throw 'Current service still registered' }
+            $after = Get-CimInstance Win32_Service -Filter "Name='ArmanVPNTun'"
+            if ($after.State -ne 'Running' -or $after.ProcessId -ne $oldService.ProcessId -or
+                (Get-FileHash -LiteralPath $oldExe).Hash -ne $oldHash) { throw 'Prior service was changed' }
+            Assert-PipeVersion 'arman-vpn-tun' '1.0.5'
+            Write-Host 'Both released helpers installed separately; removing the new service left the previous process and binary unchanged.'
+          } finally {
+            if (Get-Service -Name 'AMiRVPNTun' -ErrorAction SilentlyContinue) { Invoke-Helper $current @('uninstall-as-admin') }
+            if (Get-Service -Name 'ArmanVPNTun' -ErrorAction SilentlyContinue) { Invoke-Helper $previous @('uninstall-as-admin') }
+          }
