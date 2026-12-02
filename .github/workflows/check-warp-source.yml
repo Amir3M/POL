@@ -29,3 +29,21 @@ jobs:
           tar -tzf "$RUNNER_TEMP/warp-source.tar.gz" > "$RUNNER_TEMP/warp-source.list"
           grep -Fx aether-source/aether/Cargo.lock "$RUNNER_TEMP/warp-source.list"
           grep -Fx aether-source/AMiR-DISTRIBUTION.md "$RUNNER_TEMP/warp-source.list"
+  flutter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - name: Analyze and test the merged Flutter client
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
