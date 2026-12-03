@@ -421,6 +421,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mozilla could not be reached. Check your internet and try again.';
 
   @override
+  String get signInDns =>
+      'DNS did not answer. Turn on the system DNS in Settings, or reset the settings.';
+
+  @override
   String get coreConnecting => 'Connecting to the core…';
 
   @override
@@ -700,6 +704,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAnswer => 'No answer';
+
+  @override
+  String get noLocationAnswered =>
+      'The servers are blocked on this internet. Press the connect button on the home page; the app will bypass the block. Then test again.';
 
   @override
   String testedAgo(String ago) {
@@ -1891,4 +1899,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP couldn\'t connect. Try again.';
+
+  @override
+  String get resetSettings => 'Reset settings';
+
+  @override
+  String get resetSettingsText =>
+      'Are you sure you want to go back to the default settings?';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get resetSettingsDone => 'Settings reset';
 }

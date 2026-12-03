@@ -801,6 +801,12 @@ abstract class AppLocalizations {
   /// **'Mozilla could not be reached. Check your internet and try again.'**
   String get signInNetwork;
 
+  /// No description provided for @signInDns.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS did not answer. Turn on the system DNS in Settings, or reset the settings.'**
+  String get signInDns;
+
   /// No description provided for @coreConnecting.
   ///
   /// In en, this message translates to:
@@ -1310,6 +1316,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No answer'**
   String get noAnswer;
+
+  /// No description provided for @noLocationAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'The servers are blocked on this internet. Press the connect button on the home page; the app will bypass the block. Then test again.'**
+  String get noLocationAnswered;
 
   /// No description provided for @testedAgo.
   ///
@@ -3338,6 +3350,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'WARP couldn\'t connect. Try again.'**
   String get failWarpGaveUp;
+
+  /// Settings list, the last row of the App group: puts the connection's settings back at their defaults, after a confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset settings'**
+  String get resetSettings;
+
+  /// No description provided for @resetSettingsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to go back to the default settings?'**
+  String get resetSettingsText;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @resetSettingsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings reset'**
+  String get resetSettingsDone;
 }
 
 class _AppLocalizationsDelegate

@@ -422,6 +422,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không kết nối được tới Mozilla. Hãy kiểm tra internet rồi thử lại.';
 
   @override
+  String get signInDns =>
+      'DNS không phản hồi. Bật DNS hệ thống trong Cài đặt, hoặc đặt lại cài đặt.';
+
+  @override
   String get coreConnecting => 'Đang kết nối với lõi…';
 
   @override
@@ -700,6 +704,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noAnswer => 'Không phản hồi';
+
+  @override
+  String get noLocationAnswered =>
+      'Các máy chủ bị chặn trên mạng này. Hãy nhấn nút kết nối ở trang chính; ứng dụng sẽ tự tìm cách vượt chặn. Sau đó kiểm tra lại.';
 
   @override
   String testedAgo(String ago) {
@@ -1884,4 +1892,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP không kết nối được. Hãy thử lại.';
+
+  @override
+  String get resetSettings => 'Đặt lại cài đặt';
+
+  @override
+  String get resetSettingsText =>
+      'Bạn có chắc muốn quay lại cài đặt mặc định không?';
+
+  @override
+  String get reset => 'Đặt lại';
+
+  @override
+  String get resetSettingsDone => 'Đã đặt lại cài đặt';
 }

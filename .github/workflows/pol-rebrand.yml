@@ -196,6 +196,16 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo udevadm settle
           test -r /dev/kvm && test -w /dev/kvm
+      - name: Start the signed app and its WARP child on Android 10
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          avd-name: amir-android10-warp
+          profile: pixel_2
+          disable-animations: true
+          script: python3 scripts/smoke-android-home.py --warp-child out/amir-vpn-android.apk android-smoke/api29
       - name: Verify the signed APK installs on Android 13
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -283,13 +293,24 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          $source = (Get-FileHash -LiteralPath 'app/assets/tray/off.ico').Hash
-          $bundle = "dist/Arman-VPN-$env:VERSION/data/flutter_assets/assets/tray/off.ico"
-          if ((Get-FileHash -LiteralPath $bundle).Hash -ne $source) {
-            throw 'The packaged Windows tray icon differs from the AMiR icon'
+          $bundle = "dist/Arman-VPN-$env:VERSION"
+          foreach ($icon in (Get-ChildItem 'app/assets/tray/*.ico')) {
+            $packaged = "$bundle/data/flutter_assets/assets/tray/$($icon.Name)"
+            if ((Get-FileHash -LiteralPath $packaged).Hash -ne (Get-FileHash -LiteralPath $icon.FullName).Hash) {
+              throw "The packaged tray icon differs from the AMiR icon: $($icon.Name)"
+            }
+          }
+          $app = (Get-Item -LiteralPath "$bundle/AMiR VPN.exe").VersionInfo
+          if ($app.ProductName -cne 'AMiR VPN' -or $app.OriginalFilename -cne 'AMiR VPN.exe') {
+            throw 'Unexpected Windows application identity'
           }
           $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "dist/Arman-VPN-$env:VERSION-Windows-x64.zip").Path)
           try {
+            foreach ($dll in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+              if (!($zip.Entries | Where-Object { $_.FullName.Replace([char]92, [char]47) -ieq "AMiR VPN/$dll" -and $_.Length -gt 0 })) {
+                throw "Missing Visual C++ runtime DLL: $dll"
+              }
+            }
             $launchers = @($zip.Entries | Where-Object {
               $_.FullName.Replace([char]92, [char]47) -in 'AMiR VPN/AMiR VPN.exe', 'AMiR VPN/arman-vpn.exe'
             })
@@ -377,11 +398,14 @@ jobs:
       - name: Verify the packaged Linux tray icon
         if: needs.plan.outputs.build == 'true'
         run: |
-          tar -xOf out/amir-vpn-linux-x64.tar.gz amir-vpn/data/flutter_assets/assets/tray/off.png |
-            cmp - app/assets/tray/off.png
           scratch="$(mktemp -d)"
           trap 'rm -rf -- "$scratch"' EXIT
-          tar -xzf out/amir-vpn-linux-x64.tar.gz -C "$scratch" amir-vpn/core/aether
+          tar -xzf out/amir-vpn-linux-x64.tar.gz -C "$scratch" amir-vpn/core/aether \
+            amir-vpn/data/flutter_assets/assets/tray amir-vpn/data/app_icon.png
+          for icon in app/assets/tray/*.png; do
+            cmp "$icon" "$scratch/amir-vpn/data/flutter_assets/assets/tray/${icon##*/}"
+          done
+          cmp app/linux/runner/resources/app_icon.png "$scratch/amir-vpn/data/app_icon.png"
           engine="$scratch/amir-vpn/core/aether"
           test -x "$engine"
           cmp "$engine" third_party/aether/linux-amd64/aether
@@ -546,7 +570,12 @@ jobs:
               printf '%s\n' \
                 '- Added optional Cloudflare WARP through Aether on Android, Windows, and Linux.' \
                 '- Linux downloads include the Debian package and portable x64 archive, both with the WARP helper.' ''
-
+            elif [[ "$VERSION" == 1.0.8 ]]; then
+              printf '%s\n' \
+                '- Fixed the connection crash on Android 10 and older.' \
+                '- Improved WARP recovery, DNS during sign-in, and UDP connections.' \
+                '- Added a reset for connection settings that keeps accounts and the selected location.' \
+                '- Windows includes the Visual C++ runtime. The desktop mode switch also fits narrow windows.' ''
             fi
             printf 'AMiR VPN is distributed under GPL-3.0. The Aether WARP engine is distributed under AGPL-3.0. Both source archives, dependency notices and signed checksums accompany the downloads. Live service connectivity is unverified.\n'
           } > "$RUNNER_TEMP/amir-release-notes.md"

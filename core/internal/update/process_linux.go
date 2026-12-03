@@ -79,7 +79,7 @@ func startUpdater(exe, dataDir string) error {
 
 // startApp starts the app in appDir with args.
 func startApp(appDir string, args []string) error {
-	return detached(appDir, filepath.Join(appDir, thePackage.app), args...)
+	return detached(appDir, thePackage.launchPath(appDir), args...)
 }
 
 // setInstalledVersion: Linux keeps no list of installed apps to update.

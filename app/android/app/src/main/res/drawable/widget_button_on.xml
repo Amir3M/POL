@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The home-screen widget's button, connected: a white shield (the app's sign)
-  on a round disc shaded in the state's color, with a soft halo; inside the
-  shield, a check mark. Gradients need API 24, the app's minSdk.
--->
+<!-- The connected widget's background and state indicator. The layout adds the AMiR bridge. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="96dp"
@@ -40,20 +36,10 @@
                 android:endColor="#00FFFFFF" />
         </aapt:attr>
     </path>
-    <!-- The shield (Material's, scaled to 42 x 53). -->
-    <group
-        android:translateX="16.8"
-        android:translateY="15.15"
-        android:scaleX="2.6"
-        android:scaleY="2.6">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M12,2L4,5v6c0,5.25 3.4,10.15 8,11.5c4.6,-1.35 8,-6.25 8,-11.5V5L12,2z" />
-    </group>
     <path
-        android:strokeColor="#FF047857"
-        android:strokeWidth="6.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M36.2,46.5l8.45,8.45l16.25,-16.9" />
+        android:pathData="M40,72l5,5 11,-12" />
 </vector>

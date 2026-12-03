@@ -101,12 +101,12 @@ else
   echo "No WARP engine at $engine; the build has no WARP" >&2
 fi
 install -m 0644 "$root/LICENSE" "$app/LICENSE"
-# Keep the real executable path for portable updates and relaunch.
-ln -s arman-vpn "$app/amir-vpn"
+# Older AMiR updaters restart the GUI through this name.
+ln -s amir-vpn "$app/arman-vpn"
 # Links under the app's and the core's names before 1.0.9, which the update
 # of those versions checks for and starts; the app removes them
 # (core/internal/update/legacy_linux.go).
-ln -s arman-vpn "$app/firefox-vpn"
+ln -s amir-vpn "$app/firefox-vpn"
 ln -s arman-vpn-core "$app/core/firefox-vpn-core"
 
 mkdir -p "$root/dist"

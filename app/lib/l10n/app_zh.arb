@@ -113,6 +113,7 @@
   "signInTooManyCodes": "错误的验证码过多。请重新开始登录。",
   "signInTimedOut": "登录耗时过长。请重新开始。",
   "signInNetwork": "无法连接 Mozilla。请检查网络后重试。",
+  "signInDns": "DNS 没有响应。请在设置中打开系统 DNS，或重置设置。",
   "coreConnecting": "正在连接核心…",
   "coreLost": "与核心的连接已断开，正在重试…",
   "cantReachCore": "无法连接到核心",
@@ -198,6 +199,7 @@
   "testingDelay": "正在测试…可能需要一分钟",
   "search": "搜索",
   "noAnswer": "无响应",
+  "noLocationAnswered": "此网络屏蔽了服务器。请在主页点击连接按钮，应用会自行找到绕过屏蔽的路径。然后再测试一次。",
   "testedAgo": "{ago}测试",
   "delaySummary": "{answered}/{total} 个节点有响应",
   "noServers": "暂无服务器。核心连接到 Mozilla 后即会显示。",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "跳过 Mozilla，所有流量都经过 WARP。",
   "warpModeOff": "关闭",
   "warpModeOffHint": "不使用 WARP。",
-  "failWarpGaveUp": "WARP 无法连接。请重试。"
+  "failWarpGaveUp": "WARP 无法连接。请重试。",
+  "resetSettings": "重置设置",
+  "resetSettingsText": "确定要恢复为默认设置吗？",
+  "reset": "重置",
+  "resetSettingsDone": "设置已重置"
 }

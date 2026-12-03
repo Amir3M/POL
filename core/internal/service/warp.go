@@ -20,6 +20,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/logx"
 	"github.com/armanlife/arman-vpn-client/core/internal/netstate"
 	"github.com/armanlife/arman-vpn-client/core/internal/proxy"
+	"github.com/armanlife/arman-vpn-client/core/internal/tun"
 	"github.com/armanlife/arman-vpn-client/core/internal/warp"
 	xproxy "golang.org/x/net/proxy"
 )
@@ -53,6 +54,15 @@ const (
 	warpReadyWait = 130 * time.Second
 )
 
+var (
+	// warpIdleGrace is how long WARP's tunnel is kept after the proxy is
+	// turned off, so turning it on again within it (a site that opens only
+	// directly, for a moment) needs no new tunnel (idleWarp).
+	warpIdleGrace = 5 * time.Minute
+	// warpIdleCheck is how often a kept tunnel is looked at.
+	warpIdleCheck = 2 * time.Second
+)
+
 // warpWanted reports whether WARP may carry the connections now.
 func warpWanted(n config.Network) bool {
 	return n.WarpEnabled && n.UpstreamProxyInUse() == "" && warp.Available()
@@ -83,6 +93,12 @@ func warpRoute(n config.Network) (kind, address, username, password string, viaW
 // connection fails (and from the start on a network that needed it).
 func (d *Daemon) connectWithWarp(ctx context.Context, connect func() (*proxy.Controller, error)) (*proxy.Controller, error) {
 	n := d.config().Network
+	if warpWanted(n) && warpActive.Load() && !warp.Default.Ready() {
+		// The engine carries the connections but has no tunnel: it may be
+		// stuck in a search on a way that does not fit this network. It
+		// starts again from what worked on the network, as after a start.
+		resetWarp(n, "it has no tunnel")
+	}
 	if !warpWanted(n) || warpActive.Load() {
 		return connect()
 	}
@@ -164,6 +180,68 @@ func dropWarp(n config.Network) {
 		logx.Warn("WARP: going back to direct connections failed err=%s", logx.Err(err))
 	}
 	logx.Info("WARP: connections go directly again")
+}
+
+// resetWarp stops the engine and sends the connections directly until WARP
+// is started again (the next connection decides).
+func resetWarp(n config.Network, why string) {
+	if warp.Default.Address() == "" && !warpActive.Load() {
+		return
+	}
+	logx.Info("WARP: stopping it; %s", why)
+	warpActive.Store(false)
+	warp.Default.Stop()
+	if err := configureAPIRelay(n); err != nil {
+		logx.Warn("WARP: going back to direct connections failed err=%s", logx.Err(err))
+	}
+}
+
+// idleWarp runs when the proxy is turned off: WARP's tunnel is kept for
+// warpIdleGrace, and the engine stopped once it is over, or sooner when
+// the tunnel ends. A tunnel is never searched for while the proxy is off:
+// on a phone asleep no gateway answers, and the engine would go on to ways
+// that do not fit the network and stay on them (seen on 1.0.21: an hour
+// off, then no connection until the app was stopped).
+func (d *Daemon) idleWarp() {
+	gen := d.warpIdle.Add(1)
+	if warp.Default.Address() == "" {
+		return
+	}
+	go func() {
+		deadline := time.Now().Add(warpIdleGrace)
+		tick := time.NewTicker(warpIdleCheck)
+		defer tick.Stop()
+		for {
+			select {
+			case <-d.stop:
+				return
+			case <-tick.C:
+			}
+			var why string
+			switch {
+			case d.warpIdle.Load() != gen:
+				return // turned on again, or stopped already
+			case !warp.Default.Ready():
+				why = "its tunnel ended while the proxy is off"
+			case time.Now().After(deadline):
+				why = fmt.Sprintf("the proxy has been off for %s", warpIdleGrace)
+			default:
+				continue
+			}
+			d.endIdleWarp(gen, why)
+			return
+		}
+	}()
+}
+
+// endIdleWarp stops WARP kept by idleWarp (gen), unless the proxy was
+// turned on again since.
+func (d *Daemon) endIdleWarp(gen uint64, why string) {
+	if d.warpIdle.Load() != gen || !d.isOff() {
+		return
+	}
+	d.warpIdle.Add(1)
+	resetWarp(d.config().Network, why)
 }
 
 // operatorLookup is how long the operator lookup may take.
@@ -421,6 +499,47 @@ func warpDialer(address string) func(ctx context.Context, network, target string
 	}
 }
 
+// warpUDPOpener opens UDP to one destination through the WARP engine's
+// SOCKS5 port (UDP ASSOCIATE), after waiting up to warpTunnelHold for its
+// tunnel: an association for each client socket and destination, as a
+// tunnel through Mozilla is.
+func warpUDPOpener(address string) func(ctx context.Context, authority string) (proxy.UDPTunnel, error) {
+	return func(ctx context.Context, authority string) (proxy.UDPTunnel, error) {
+		waitWarpTunnel(ctx, warpTunnelHold)
+		assoc, err := tun.SOCKS5Associate(ctx, address, "", "")
+		if err != nil {
+			return nil, err
+		}
+		return &warpUDPTunnel{assoc: assoc, target: authority}, nil
+	}
+}
+
+// warpUDPTunnel is a client socket's packets to one destination through
+// WARP.
+type warpUDPTunnel struct {
+	assoc  *tun.UDPAssociation
+	target string
+}
+
+func (t *warpUDPTunnel) ReadPacket(p []byte) (int, error) {
+	n, _, err := t.assoc.Recv(p)
+	return n, err
+}
+
+// WritePacket drops a packet that cannot go, as UDP does; only a closed
+// association ends the tunnel.
+func (t *warpUDPTunnel) WritePacket(p []byte) error {
+	if err := t.assoc.Send(t.target, p); errors.Is(err, net.ErrClosed) {
+		return err
+	}
+	return nil
+}
+
+func (t *warpUDPTunnel) Close() error {
+	t.assoc.Close()
+	return nil
+}
+
 // waitWarpTunnel returns once WARP has a tunnel, after hold, or when ctx
 // ends.
 func waitWarpTunnel(ctx context.Context, hold time.Duration) {
@@ -525,6 +644,10 @@ func (d *Daemon) connectWarpOnly(ctx context.Context, e *proxyEngine) (*proxy.Co
 	n := d.config().Network
 	warpStarting.Store(true)
 	defer warpStarting.Store(false)
+	if warp.Default.Address() != "" && !warp.Default.Ready() {
+		// Running without a tunnel (see connectWithWarp): from the start.
+		resetWarp(n, "it has no tunnel")
+	}
 	if _, err := d.startWarp(ctx); err != nil {
 		return nil, err
 	}

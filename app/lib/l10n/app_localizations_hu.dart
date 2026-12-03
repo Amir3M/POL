@@ -425,6 +425,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A Mozilla nem érhető el. Ellenőrizze az internetet, és próbálja újra.';
 
   @override
+  String get signInDns =>
+      'A DNS nem válaszolt. Kapcsolja be a rendszer-DNS-t a beállításokban, vagy állítsa vissza a beállításokat.';
+
+  @override
   String get coreConnecting => 'Csatlakozás a magprogramhoz…';
 
   @override
@@ -704,6 +708,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get noAnswer => 'Nincs válasz';
+
+  @override
+  String get noLocationAnswered =>
+      'A szerverek le vannak tiltva ezen az interneten. Nyomja meg a csatlakozás gombot a kezdőlapon; az alkalmazás magától utat talál a tiltás megkerülésére. Utána teszteljen újra.';
 
   @override
   String testedAgo(String ago) {
@@ -1900,4 +1908,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'A WARP nem tudott csatlakozni. Próbálja újra.';
+
+  @override
+  String get resetSettings => 'Beállítások visszaállítása';
+
+  @override
+  String get resetSettingsText =>
+      'Biztosan vissza szeretne térni az alapértelmezett beállításokhoz?';
+
+  @override
+  String get reset => 'Visszaállítás';
+
+  @override
+  String get resetSettingsDone => 'A beállítások visszaálltak';
 }

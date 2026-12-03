@@ -83,14 +83,14 @@ func probeSOCKS5(ctx context.Context, address, username string) (bool, error) {
 		greeting = []byte{5, 2, 0, 2} // or username and password
 	}
 	if _, err := conn.Write(greeting); err != nil {
-		return false, err
+		return answeredNot(err)
 	}
 	// A SOCKS5 server answers at once; an HTTP one waits for the rest of a
 	// request line that never comes.
 	_ = conn.SetReadDeadline(time.Now().Add(socksAnswerWait))
 	answer := make([]byte, 2)
 	if _, err := conn.Read(answer); err != nil {
-		return false, err
+		return answeredNot(err)
 	}
 	return answer[0] == 5, nil
 }
@@ -110,17 +110,29 @@ func probeHTTP(ctx context.Context, address, username, password string) (bool, e
 	_ = conn.SetDeadline(deadline)
 	h := httpConnect{address: address, username: username, password: password}
 	if err := h.writeConnect(conn, probeTarget); err != nil {
-		return false, err
+		return answeredNot(err)
 	}
 	// An HTTP proxy answers a CONNECT quickly, with a tunnel or a refusal;
 	// a SOCKS5 server may wait for bytes that make sense to it.
 	_ = conn.SetReadDeadline(time.Now().Add(httpAnswerWait))
 	resp, err := http.ReadResponse(bufio.NewReader(conn), &http.Request{Method: http.MethodConnect})
 	if err != nil {
-		return false, err
+		return answeredNot(err)
 	}
 	_ = resp.Body.Close()
 	return resp.StatusCode/100 == 2 || resp.StatusCode == http.StatusProxyAuthRequired, nil
+}
+
+// answeredNot is a probe's result when the server was reached but the
+// exchange failed: a closed or reset connection, or an answer that is not
+// the protocol's, is a server that does not speak it; a timeout stays an
+// error (a slow or distant server, or the caller gave up).
+func answeredNot(err error) (bool, error) {
+	var timeout interface{ Timeout() bool }
+	if errors.As(err, &timeout) && timeout.Timeout() {
+		return false, err
+	}
+	return false, nil
 }
 
 // autoProxy finds out at its first connection which of SOCKS5 and HTTP

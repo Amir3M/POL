@@ -309,6 +309,7 @@
   "signInTooManyCodes": "Too many wrong codes. Start the sign-in again.",
   "signInTimedOut": "The sign-in took too long. Start it again.",
   "signInNetwork": "Mozilla could not be reached. Check your internet and try again.",
+  "signInDns": "DNS did not answer. Turn on the system DNS in Settings, or reset the settings.",
   "coreConnecting": "Connecting to the core…",
   "coreLost": "Lost the connection to the core. Retrying…",
   "cantReachCore": "Can't reach the core",
@@ -460,6 +461,7 @@
   "testingDelay": "Testing… this can take a minute",
   "search": "Search",
   "noAnswer": "No answer",
+  "noLocationAnswered": "The servers are blocked on this internet. Press the connect button on the home page; the app will bypass the block. Then test again.",
   "testedAgo": "Tested {ago}",
   "@testedAgo": {
     "placeholders": {
@@ -1129,5 +1131,10 @@
   "warpModeOff": "Off",
   "warpModeOffHint": "WARP isn't used.",
   "failWarpGaveUp": "WARP couldn't connect. Try again.",
-  "@failWarpGaveUp": {"description": "Home page, after a connect through WARP was given up (the proxy is off again)."}
+  "@failWarpGaveUp": {"description": "Home page, after a connect through WARP was given up (the proxy is off again)."},
+  "resetSettings": "Reset settings",
+  "@resetSettings": {"description": "Settings list, the last row of the App group: puts the connection's settings back at their defaults, after a confirmation."},
+  "resetSettingsText": "Are you sure you want to go back to the default settings?",
+  "reset": "Reset",
+  "resetSettingsDone": "Settings reset"
 }

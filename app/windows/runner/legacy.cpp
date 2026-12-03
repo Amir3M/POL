@@ -13,8 +13,8 @@ namespace legacy {
 namespace {
 
 constexpr wchar_t kOldExe[] = L"firefox-vpn.exe";
-constexpr wchar_t kNewExe[] = L"arman-vpn.exe";
-constexpr wchar_t kPortableLauncher[] = L"AMiR VPN.exe";
+constexpr wchar_t kPreviousExe[] = L"arman-vpn.exe";
+constexpr wchar_t kNewExe[] = L"AMiR VPN.exe";
 constexpr wchar_t kOldShortcut[] = L"Firefox VPN.lnk";
 constexpr wchar_t kFormerShortcut[] = L"Arman VPN.lnk";
 constexpr wchar_t kNewShortcut[] = L"AMiR VPN.lnk";
@@ -98,7 +98,7 @@ bool HandOff(const std::wstring& command_line) {
   const std::wstring self = SelfPath();
   const std::wstring name = NameOf(self);
   if (::CompareStringOrdinal(name.c_str(), -1, kOldExe, -1, TRUE) != CSTR_EQUAL &&
-      ::CompareStringOrdinal(name.c_str(), -1, kPortableLauncher, -1, TRUE) !=
+      ::CompareStringOrdinal(name.c_str(), -1, kPreviousExe, -1, TRUE) !=
           CSTR_EQUAL) {
     return false;
   }
@@ -127,7 +127,7 @@ void Migrate() {
     return;
   }
   const std::wstring old_exe = FolderOf(self) + kOldExe;
-  if (!Exists(old_exe)) return;
+  const std::wstring previous_exe = FolderOf(self) + kPreviousExe;
   // Migrate applicable shortcuts under either of the former display names.
   for (const KNOWNFOLDERID* id : {&FOLDERID_Programs, &FOLDERID_Desktop}) {
     const std::wstring folder = KnownFolder(*id);
@@ -135,6 +135,7 @@ void Migrate() {
     Retarget(folder, kOldShortcut, kNewShortcut, old_exe, self);
     Retarget(folder, kFormerShortcut, kNewShortcut, old_exe, self);
     Retarget(folder, kNewShortcut, kNewShortcut, old_exe, self);
+    Retarget(folder, kNewShortcut, kNewShortcut, previous_exe, self);
   }
   // A shortcut pinned to the taskbar keeps its file name, or it would be
   // unpinned.
@@ -144,8 +145,10 @@ void Migrate() {
     Retarget(taskbar, kOldShortcut, kOldShortcut, old_exe, self);
     Retarget(taskbar, kFormerShortcut, kFormerShortcut, old_exe, self);
     Retarget(taskbar, kNewShortcut, kNewShortcut, old_exe, self);
+    Retarget(taskbar, kNewShortcut, kNewShortcut, previous_exe, self);
   }
   // The copy that handed off to this one may still be exiting.
+  if (!Exists(old_exe)) return;
   std::thread([old_exe] {
     for (int i = 0; i < 50 && Exists(old_exe); ++i) {
       if (::DeleteFileW(old_exe.c_str())) return;

@@ -13,7 +13,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/securefile"
 )
 
-// The log folder holds one file per local day, arman-vpn-YYYY-MM-DD.log,
+// The log folder holds one file per local day, amir-vpn-YYYY-MM-DD.log,
 // for the last keepLogDays days: when the eighth day starts, the oldest file
 // is deleted. A day's file stops growing at maxDayBytes (a safety limit that
 // only verbose logging under heavy traffic reaches). Tests change these.
@@ -29,13 +29,45 @@ var (
 const fileCheckInterval = 10 * time.Second
 
 const (
-	logFilePrefix = "arman-vpn"
-	// The day files' name before 1.0.9, when the program was called
-	// Firefox VPN; they go as the others do.
-	legacyLogFilePrefix = "firefox-vpn"
-	logFileSuffix       = ".log"
-	dayLayout           = "2006-01-02"
+	logFilePrefix = "amir-vpn"
+	logFileSuffix = ".log"
+	dayLayout     = "2006-01-02"
 )
+
+// Earlier releases used the upstream prefixes. Their daily files follow
+// the same retention period and remain available to crash diagnostics.
+func logPrefix(name string) string {
+	for _, prefix := range []string{logFilePrefix, "arman-vpn", "firefox-vpn"} {
+		if strings.HasPrefix(name, prefix+"-") || strings.HasPrefix(name, prefix+".") {
+			return prefix
+		}
+	}
+	return ""
+}
+
+func logDay(name, prefix string, loc *time.Location) (time.Time, error) {
+	return time.ParseInLocation(dayLayout, strings.TrimSuffix(strings.TrimPrefix(name, prefix+"-"), logFileSuffix), loc)
+}
+
+// LatestDayFile finds the latest daily log, including files from earlier
+// releases. On the day of an upgrade, the AMiR log is the newer one.
+func LatestDayFile(dir string) string {
+	entries, _ := os.ReadDir(dir)
+	var latest time.Time
+	var file string
+	for _, entry := range entries {
+		name := entry.Name()
+		prefix := logPrefix(name)
+		if !entry.Type().IsRegular() || prefix == "" || !strings.HasSuffix(name, logFileSuffix) {
+			continue
+		}
+		day, err := logDay(name, prefix, time.Local)
+		if err == nil && (day.After(latest) || (day.Equal(latest) && prefix == logFilePrefix)) {
+			latest, file = day, filepath.Join(dir, name)
+		}
+	}
+	return file
+}
 
 // DayFile returns the log file of the local day of t in dir.
 func DayFile(dir string, t time.Time) string {
@@ -150,14 +182,11 @@ func pruneLogs(dir string, today time.Time) {
 	oldest := time.Date(y, m, d-(keepLogDays-1), 0, 0, 0, 0, today.Location())
 	for _, entry := range entries {
 		name := entry.Name()
-		prefix := logFilePrefix
-		if strings.HasPrefix(name, legacyLogFilePrefix) {
-			prefix = legacyLogFilePrefix
-		}
-		if !entry.Type().IsRegular() || !strings.HasPrefix(name, prefix) {
+		prefix := logPrefix(name)
+		if !entry.Type().IsRegular() || prefix == "" {
 			continue
 		}
-		day, err := time.ParseInLocation(dayLayout, strings.TrimSuffix(strings.TrimPrefix(name, prefix+"-"), logFileSuffix), today.Location())
+		day, err := logDay(name, prefix, today.Location())
 		if err == nil && strings.HasSuffix(name, logFileSuffix) && !day.Before(oldest) {
 			continue
 		}

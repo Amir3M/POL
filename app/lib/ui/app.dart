@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_settings.dart';
@@ -116,7 +117,9 @@ class VpnApp extends StatelessWidget {
           // A clear ring around what a remote or the keyboard chose.
           child: FocusRing(
             atStart: Platform.isAndroid && AndroidCore.isTv,
-            child: child!,
+            child: Platform.isAndroid && AndroidCore.isTv
+                ? Shortcuts(shortcuts: _tvArrows, child: child!)
+                : child!,
           ),
         );
       },
@@ -124,6 +127,21 @@ class VpnApp extends StatelessWidget {
     ),
   );
 }
+
+/// On a TV the remote's up and down leave a text field too. Flutter keeps
+/// them inside a field for its cursor, and a remote has no other way out:
+/// the settings' search and the sign-in's email field held it. Left and
+/// right still move the cursor.
+const _tvArrows = <ShortcutActivator, Intent>{
+  SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(
+    TraversalDirection.up,
+    ignoreTextFields: false,
+  ),
+  SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(
+    TraversalDirection.down,
+    ignoreTextFields: false,
+  ),
+};
 
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.core, required this.settings});

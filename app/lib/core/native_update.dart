@@ -12,7 +12,7 @@ Future<bool> androidCanInstallUpdates() async =>
 
 bool get isAmirDebInstall =>
     Platform.isLinux &&
-    Platform.resolvedExecutable == '/usr/lib/amir-vpn/arman-vpn';
+    Platform.resolvedExecutable == '/usr/lib/amir-vpn/amir-vpn';
 
 enum NativeUpdateResult { installerOpened, permissionRequired, restartRequired }
 

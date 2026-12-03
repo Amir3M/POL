@@ -340,7 +340,7 @@ static FlValue* pick_program(DesktopBridge* self, const gchar* title) {
 
 namespace {
 
-constexpr char kInstalledExecutable[] = "/usr/lib/amir-vpn/arman-vpn";
+constexpr char kInstalledExecutable[] = "/usr/lib/amir-vpn/amir-vpn";
 constexpr char kInstalledLauncher[] = "/usr/bin/amir-vpn";
 constexpr char kDebUpdateHelper[] = "/usr/lib/amir-vpn/install-update";
 

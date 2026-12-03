@@ -20,7 +20,8 @@ printf '%s\n' '{"theme":"light","language":"en"}' > "$scratch/profile/app-settin
 if [[ "$app" == *.tar.gz ]]; then
   tar -xzf "$app" -C "$scratch"
   app="$scratch/amir-vpn/amir-vpn"
-  test "$(readlink "$app")" = arman-vpn
+  test -x "$app" && test ! -L "$app"
+  test "$(readlink "${app%/*}/arman-vpn")" = amir-vpn
 fi
 openbox >"$screenshots/openbox-$scale.log" 2>&1 &
 wm_pid=$!

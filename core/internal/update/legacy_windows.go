@@ -41,12 +41,12 @@ func Migrate(appDir string) error {
 		return nil
 	}
 	if name, _, err := k.GetStringValue("DisplayName"); err == nil && strings.HasPrefix(name, oldAppName) {
-		if err := k.SetStringValue("DisplayName", appName+strings.TrimPrefix(name, oldAppName)); err != nil {
+		if err := k.SetStringValue("DisplayName", "AMiR VPN"+strings.TrimPrefix(name, oldAppName)); err != nil {
 			return err
 		}
 	}
 	if icon, _, err := k.GetStringValue("DisplayIcon"); err == nil && strings.EqualFold(filepath.Clean(icon), filepath.Join(filepath.Clean(appDir), legacyApp)) {
-		if err := k.SetStringValue("DisplayIcon", filepath.Join(filepath.Clean(appDir), windowsPackage.app)); err != nil {
+		if err := k.SetStringValue("DisplayIcon", windowsPackage.launchPath(appDir)); err != nil {
 			return err
 		}
 	}

@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Trop de codes incorrects. Recommencez la connexion.",
   "signInTimedOut": "La connexion a pris trop de temps. Recommencez.",
   "signInNetwork": "Impossible de joindre Mozilla. Vérifiez votre accès à Internet et réessayez.",
+  "signInDns": "Le DNS n'a pas répondu. Activez le DNS du système dans les réglages, ou réinitialisez les réglages.",
   "coreConnecting": "Connexion au moteur…",
   "coreLost": "Connexion au moteur perdue. Nouvelle tentative…",
   "cantReachCore": "Impossible de joindre le moteur",
@@ -198,6 +199,7 @@
   "testingDelay": "Test en cours… cela peut prendre une minute",
   "search": "Rechercher",
   "noAnswer": "Pas de réponse",
+  "noLocationAnswered": "Les serveurs sont bloqués sur cet accès à Internet. Appuyez sur le bouton de connexion de la page d'accueil ; l'application trouve elle-même un moyen de contourner le blocage. Puis testez à nouveau.",
   "testedAgo": "Testé {ago}",
   "delaySummary": "{answered} sur {total} ont répondu",
   "noServers": "Aucun serveur pour l'instant. Ils apparaîtront dès que la connexion à Mozilla sera établie.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "Mozilla est laissé de côté et tout passe par WARP.",
   "warpModeOff": "Désactivé",
   "warpModeOffHint": "WARP n'est pas utilisé.",
-  "failWarpGaveUp": "WARP n'a pas pu se connecter. Réessayez."
+  "failWarpGaveUp": "WARP n'a pas pu se connecter. Réessayez.",
+  "resetSettings": "Réinitialiser les réglages",
+  "resetSettingsText": "Voulez-vous vraiment revenir aux réglages par défaut ?",
+  "reset": "Réinitialiser",
+  "resetSettingsDone": "Réglages réinitialisés"
 }

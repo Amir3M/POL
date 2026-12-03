@@ -106,6 +106,55 @@ def open_home():
     raise RuntimeError("Android did not display the disconnected AMiR VPN home")
 
 
+def tap_label(label, scroll=False):
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        nodes = list(app_nodes(hierarchy()))
+        for node in nodes:
+            if any(label in value.splitlines() for value in labels(node)):
+                tap(node)
+                return
+        if scroll:
+            for node in nodes:
+                bounds = BOUNDS.fullmatch(node.get("bounds", ""))
+                if node.get("scrollable") != "true" or not bounds:
+                    continue
+                left, top, right, bottom = map(int, bounds.groups())
+                x = (left + right) // 2
+                margin = (bottom - top) // 4
+                adb("shell", "input", "swipe", x, bottom - margin, x, top + margin, 400)
+                break
+        time.sleep(0.5)
+    raise RuntimeError(f"Android did not display {label!r}")
+
+
+def verify_warp_child():
+    # On older Android, the Go runtime's first subprocess could kill the
+    # app with SIGSYS. Exercise the app's own process creation, not adb's.
+    parent = adb("shell", "pidof", PACKAGE).stdout.strip()
+    if not parent.isdigit():
+        raise RuntimeError("Could not identify the AMiR VPN process")
+    tap_label("Settings")
+    tap_label("WARP", scroll=True)
+    tap_label("Test WARP", scroll=True)
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if adb("shell", "pidof", PACKAGE, check=False).stdout.strip() != parent:
+            raise RuntimeError("AMiR VPN exited while starting WARP")
+        processes = adb("shell", "ps", "-A", "-o", "PPID,ARGS").stdout.splitlines()
+        for line in processes:
+            fields = line.split()
+            if (
+                len(fields) >= 2
+                and fields[0] == parent
+                and fields[1].rsplit(b"/", 1)[-1] == b"libaether.so"
+            ):
+                print("Verified that the running app launched its packaged WARP engine.")
+                return
+        time.sleep(0.3)
+    raise RuntimeError("The WARP test did not start a child of the AMiR VPN process")
+
+
 def capture(path):
     data = adb("exec-out", "screencap", "-p").stdout
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -115,6 +164,7 @@ def capture(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--warp-child", action="store_true", help="exercise the app's WARP subprocess")
     parser.add_argument("apk", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
@@ -127,6 +177,8 @@ def main():
         open_home()
         capture(args.out / "android-home.png")
         print("Verified the installed release APK and captured its Android home.")
+        if args.warp_child:
+            verify_warp_child()
     except Exception:
         capture(args.out / "android-launch-failure.png")
         root = hierarchy()

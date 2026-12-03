@@ -422,6 +422,10 @@ class AppLocalizationsAz extends AppLocalizations {
       'Mozilla-ya qoşulmaq mümkün olmadı. İnterneti yoxlayın və yenidən cəhd edin.';
 
   @override
+  String get signInDns =>
+      'DNS cavab vermədi. Ayarlarda sistem DNS-ini yandırın və ya ayarları sıfırlayın.';
+
+  @override
   String get coreConnecting => 'Nüvəyə qoşulur…';
 
   @override
@@ -699,6 +703,10 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get noAnswer => 'Cavab yoxdur';
+
+  @override
+  String get noLocationAnswered =>
+      'Serverlər bu internetdə bloklanıb. Əsas səhifədə qoşulma düyməsinə basın; tətbiq bloku keçməyin yolunu özü tapacaq. Sonra yenidən yoxlayın.';
 
   @override
   String testedAgo(String ago) {
@@ -1887,4 +1895,17 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP qoşula bilmədi. Yenidən cəhd edin.';
+
+  @override
+  String get resetSettings => 'Ayarları sıfırla';
+
+  @override
+  String get resetSettingsText =>
+      'Standart ayarlara qayıtmaq istədiyinizə əminsiniz?';
+
+  @override
+  String get reset => 'Sıfırla';
+
+  @override
+  String get resetSettingsDone => 'Ayarlar sıfırlandı';
 }

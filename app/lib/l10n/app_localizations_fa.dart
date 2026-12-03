@@ -421,6 +421,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'به موزیلا وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.';
 
   @override
+  String get signInDns =>
+      'DNS جواب نداد. در تنظیمات، DNS سیستم را روشن کنید یا تنظیمات را به حالت پیش‌فرض برگردانید.';
+
+  @override
   String get coreConnecting => 'در حال اتصال به هسته…';
 
   @override
@@ -696,6 +700,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noAnswer => 'بی‌پاسخ';
+
+  @override
+  String get noLocationAnswered =>
+      'سرورها روی این اینترنت فیلتر هستند. در صفحه اصلی دکمه اتصال را بزنید؛ برنامه خودش راه دور زدن فیلتر را پیدا می‌کند. بعد دوباره تست کنید.';
 
   @override
   String testedAgo(String ago) {
@@ -1869,4 +1877,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP وصل نشد. دوباره امتحان کنید.';
+
+  @override
+  String get resetSettings => 'تنظیم مجدد به حالت پیش‌فرض';
+
+  @override
+  String get resetSettingsText =>
+      'آیا مطمئن هستید که می‌خواهید به تنظیمات پیش‌فرض برگردید؟';
+
+  @override
+  String get reset => 'تنظیم مجدد';
+
+  @override
+  String get resetSettingsDone => 'تنظیمات به حالت پیش‌فرض برگشت';
 }

@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Túl sok hibás kód. Kezdje elölről a bejelentkezést.",
   "signInTimedOut": "A bejelentkezés túl sokáig tartott. Kezdje újra.",
   "signInNetwork": "A Mozilla nem érhető el. Ellenőrizze az internetet, és próbálja újra.",
+  "signInDns": "A DNS nem válaszolt. Kapcsolja be a rendszer-DNS-t a beállításokban, vagy állítsa vissza a beállításokat.",
   "coreConnecting": "Csatlakozás a magprogramhoz…",
   "coreLost": "Megszakadt a kapcsolat a magprogrammal. Újrapróbálás…",
   "cantReachCore": "A magprogram nem érhető el",
@@ -198,6 +199,7 @@
   "testingDelay": "Tesztelés… ez egy percig is eltarthat",
   "search": "Keresés",
   "noAnswer": "Nincs válasz",
+  "noLocationAnswered": "A szerverek le vannak tiltva ezen az interneten. Nyomja meg a csatlakozás gombot a kezdőlapon; az alkalmazás magától utat talál a tiltás megkerülésére. Utána teszteljen újra.",
   "testedAgo": "Tesztelve: {ago}",
   "delaySummary": "{answered} / {total} válaszolt",
   "noServers": "Még nincsenek szerverek. Akkor jelennek meg, amikor a magprogram eléri a Mozillát.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "A Mozilla kimarad, és minden WARP-on át megy.",
   "warpModeOff": "Ki",
   "warpModeOffHint": "A WARP nincs használatban.",
-  "failWarpGaveUp": "A WARP nem tudott csatlakozni. Próbálja újra."
+  "failWarpGaveUp": "A WARP nem tudott csatlakozni. Próbálja újra.",
+  "resetSettings": "Beállítások visszaállítása",
+  "resetSettingsText": "Biztosan vissza szeretne térni az alapértelmezett beállításokhoz?",
+  "reset": "Visszaállítás",
+  "resetSettingsDone": "A beállítások visszaálltak"
 }

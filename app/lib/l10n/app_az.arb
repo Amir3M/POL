@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Çox səhv kod daxil edildi. Girişə yenidən başlayın.",
   "signInTimedOut": "Giriş çox uzun çəkdi. Yenidən başlayın.",
   "signInNetwork": "Mozilla-ya qoşulmaq mümkün olmadı. İnterneti yoxlayın və yenidən cəhd edin.",
+  "signInDns": "DNS cavab vermədi. Ayarlarda sistem DNS-ini yandırın və ya ayarları sıfırlayın.",
   "coreConnecting": "Nüvəyə qoşulur…",
   "coreLost": "Nüvə ilə əlaqə kəsildi. Yenidən cəhd edilir…",
   "cantReachCore": "Nüvəyə qoşulmaq mümkün deyil",
@@ -198,6 +199,7 @@
   "testingDelay": "Yoxlanılır… bu bir dəqiqə çəkə bilər",
   "search": "Axtar",
   "noAnswer": "Cavab yoxdur",
+  "noLocationAnswered": "Serverlər bu internetdə bloklanıb. Əsas səhifədə qoşulma düyməsinə basın; tətbiq bloku keçməyin yolunu özü tapacaq. Sonra yenidən yoxlayın.",
   "testedAgo": "Yoxlanıb: {ago}",
   "delaySummary": "{total} serverdən {answered} cavab verdi",
   "noServers": "Hələ server yoxdur. Nüvə Mozilla-ya qoşulandan sonra görünəcək.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "Mozilla kənarda qalır və hər şey WARP vasitəsilə gedir.",
   "warpModeOff": "Söndürülüb",
   "warpModeOffHint": "WARP istifadə olunmur.",
-  "failWarpGaveUp": "WARP qoşula bilmədi. Yenidən cəhd edin."
+  "failWarpGaveUp": "WARP qoşula bilmədi. Yenidən cəhd edin.",
+  "resetSettings": "Ayarları sıfırla",
+  "resetSettingsText": "Standart ayarlara qayıtmaq istədiyinizə əminsiniz?",
+  "reset": "Sıfırla",
+  "resetSettingsDone": "Ayarlar sıfırlandı"
 }

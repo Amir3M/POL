@@ -424,6 +424,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось связаться с Mozilla. Проверьте интернет и попробуйте снова.';
 
   @override
+  String get signInDns =>
+      'DNS не ответил. Включите системный DNS в настройках или сбросьте настройки.';
+
+  @override
   String get coreConnecting => 'Подключение к ядру…';
 
   @override
@@ -701,6 +705,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noAnswer => 'Нет ответа';
+
+  @override
+  String get noLocationAnswered =>
+      'Серверы заблокированы в этом интернете. Нажмите кнопку подключения на главной странице: приложение само найдёт путь в обход блокировки. Затем проверьте снова.';
 
   @override
   String testedAgo(String ago) {
@@ -1896,4 +1904,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get failWarpGaveUp =>
       'WARP не удалось подключиться. Попробуйте ещё раз.';
+
+  @override
+  String get resetSettings => 'Сбросить настройки';
+
+  @override
+  String get resetSettingsText =>
+      'Вы уверены, что хотите вернуться к настройкам по умолчанию?';
+
+  @override
+  String get reset => 'Сбросить';
+
+  @override
+  String get resetSettingsDone => 'Настройки сброшены';
 }

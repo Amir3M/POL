@@ -79,6 +79,9 @@ set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
+# Existing installations look up the original executable during updates.
+install(FILES "$<TARGET_FILE:${BINARY_NAME}>" DESTINATION "${CMAKE_INSTALL_PREFIX}"
+  RENAME "AMiR VPN.exe" CONFIGURATIONS Release COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
@@ -107,6 +110,29 @@ if(EXISTS "${D3D_COMPILER}")
     COMPONENT Runtime)
 else()
   message(WARNING "${D3D_COMPILER} is missing (the Windows SDK's): the app will draw nothing where Windows lacks its own copy")
+endif()
+
+# The Visual C++ runtime the executable and the plugins are linked against
+# (MSVCP140, VCRUNTIME140, VCRUNTIME140_1): not part of Windows, and a user
+# without administrator rights cannot install Microsoft's package for it
+# (nor can the Setup, which installs per user), so the app would not start
+# where nothing else installed it. The copies beside the executable are
+# loaded first. Visual Studio redistributes them.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+include(InstallRequiredSystemLibraries)
+set(VC_RUNTIME_DLLS "")
+foreach(VC_LIB ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS})
+  get_filename_component(VC_NAME "${VC_LIB}" NAME)
+  string(TOLOWER "${VC_NAME}" VC_NAME)
+  if(VC_NAME MATCHES "^(msvcp140|vcruntime140|vcruntime140_1)\\.dll$")
+    list(APPEND VC_RUNTIME_DLLS "${VC_LIB}")
+  endif()
+endforeach()
+if(VC_RUNTIME_DLLS)
+  install(FILES ${VC_RUNTIME_DLLS} DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+else()
+  message(WARNING "The Visual C++ runtime DLLs were not found: the app will not start where Microsoft's package is not installed")
 endif()
 
 # Copy the native assets provided by the build.dart from all packages.

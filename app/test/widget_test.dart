@@ -1252,6 +1252,8 @@ void main() {
     expect(find.text('Japan'), findsOneWidget);
     expect(find.textContaining('locked'), findsNothing);
     expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
+    // Some answered: the network lets the test through.
+    expect(find.textContaining('The servers are blocked'), findsNothing);
 
     // A tap on a row chooses it.
     await tester.tap(find.text('Germany'));
@@ -1263,6 +1265,30 @@ void main() {
     await tester.tap(find.text('Japan'));
     await tester.pumpAndSettle();
     expect(api.location, 'JP');
+
+    await tester.pumpWidget(const SizedBox());
+    core.dispose();
+  });
+
+  testWidgets('servers: no location answered, the network is named', (
+    tester,
+  ) async {
+    stillMotion(tester);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = _UnansweredApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    await tester.pumpWidget(VpnApp(core: core, settings: AppSettings()));
+    core.start();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Servers'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The servers are blocked'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     core.dispose();
@@ -1458,7 +1484,7 @@ void main() {
       'If Mozilla is blocked, WARP, Relay server, TLS fragmentation, '
       'Upstream proxy',
     );
-    expect(texts(2), 'App, Advanced, Logs');
+    expect(texts(2), 'App, Advanced, Logs, Reset settings');
 
     // Logs, in the side menu too, open that same page.
     await tester.tap(
@@ -4131,5 +4157,16 @@ void _connectingRingTests() {
 
     await tester.pumpWidget(const SizedBox());
     core.dispose();
+  });
+}
+
+/// A filtered network: no location answers the delay test.
+class _UnansweredApi extends FakeApi {
+  @override
+  Future<LocationList> locations() async => LocationList.fromJson({
+    'locations': [
+      {'code': 'NL', 'name': 'Netherlands', 'ping_error': 'timeout'},
+      {'code': 'DE', 'name': 'Germany', 'ping_error': 'timeout'},
+    ],
   });
 }

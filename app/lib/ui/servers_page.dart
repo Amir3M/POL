@@ -49,6 +49,16 @@ class _ServersPageState extends State<ServersPage> {
   /// refuses it).
   bool get _warpOnly => _core.status?.warpOnly ?? false;
 
+  /// The last measurement reached no location: the network kept it from
+  /// getting through (a filtered one, before WARP), not the locations.
+  bool get _noneAnswered {
+    final measured = [
+      for (final loc in _locations ?? const <Location>[])
+        if (loc.answered || loc.pingError.isNotEmpty) loc,
+    ];
+    return measured.isNotEmpty && !measured.any((loc) => loc.answered);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -224,6 +234,23 @@ class _ServersPageState extends State<ServersPage> {
             padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
             child: Text(delayLine, style: muted),
           ),
+        if (!_testing && _noneAnswered) ...[
+          Panel(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.wifi_off_rounded,
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l.noLocationAnswered, style: muted)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (_locations == null)
           const Padding(
             padding: EdgeInsets.all(24),

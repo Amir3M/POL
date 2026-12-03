@@ -8,6 +8,10 @@
 # app\android\app\build.gradle.kts, a JDK (JAVA_HOME, else Android
 # Studio's), and gomobile and gobind at the x/mobile commit given in
 # core\doc\DEVELOPMENT.md.
+#
+# -Diagnostic keeps the core's recent log across unexpected process exits.
+# Its APKs go to dist\amir-vpn-<version>-android-diagnostic\.
+param([switch]$Diagnostic)
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -15,6 +19,7 @@ $match = Select-String -Path "$root\app\pubspec.yaml" -Pattern '^version:\s*(\d+
 if (-not $match) { throw 'No version in app\pubspec.yaml' }
 $version = $match.Matches[0].Groups[1].Value
 $out = "$root\dist\amir-vpn-$version-android"
+if ($Diagnostic) { $out += "-diagnostic" }
 
 if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" }
 $ndk = (Select-String -Path "$root\app\android\app\build.gradle.kts" -Pattern 'ndkVersion\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
@@ -60,6 +65,7 @@ if (Test-Path "$PSScriptRoot\build-local.ps1") {
     $local = & "$PSScriptRoot\build-local.ps1"
 }
 $ldflags += $local.Ldflags
+if ($Diagnostic) { $ldflags += ' -X github.com/armanlife/arman-vpn-client/core/mobile.diagnostic=1' }
 
 Push-Location "$root\core"
 # gomobile builds from a temporary module of its own, so a workspace file

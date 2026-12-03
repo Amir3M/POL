@@ -12,6 +12,7 @@ import 'announcement_panel.dart';
 import 'accounts_page.dart';
 import 'logs_page.dart';
 import 'overview_page.dart';
+import 'reset_settings.dart';
 import 'servers_page.dart';
 import 'settings_page.dart';
 import 'widgets.dart';
@@ -214,9 +215,17 @@ class _SettingsListState extends State<_SettingsList> {
   String _query = '';
   final _search = TextEditingController();
 
+  /// On a TV the remote passes the search by: the field opens the keyboard
+  /// as soon as it has the focus, and the keyboard then holds the remote.
+  /// Its search icon, a button there, opens it.
+  final _searchFocus = FocusNode(
+    skipTraversal: Platform.isAndroid && AndroidCore.isTv,
+  );
+
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -341,6 +350,8 @@ class _SettingsListState extends State<_SettingsList> {
             l.navAbout,
             () => push(l.navAbout, () => AboutPage(core: core)),
           ),
+          // The way back for someone whose changes broke the connection.
+          (l.resetSettings, ResetSettingsTile(core: core)),
         ]),
     ];
     return ListView(
@@ -351,12 +362,19 @@ class _SettingsListState extends State<_SettingsList> {
           padding: const EdgeInsets.only(top: 4),
           child: TextField(
             controller: _search,
+            focusNode: _searchFocus,
             onChanged: (v) => setState(() => _query = foldForSearch(v)),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               isDense: true,
               hintText: l.search,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: _searchFocus.skipTraversal
+                  ? IconButton(
+                      tooltip: l.search,
+                      icon: const Icon(Icons.search_rounded),
+                      onPressed: _searchFocus.requestFocus,
+                    )
+                  : const Icon(Icons.search_rounded),
               suffixIcon: _search.text.isEmpty
                   ? null
                   : IconButton(

@@ -31,11 +31,11 @@ var desktopFile = func() string {
 // its new name, and the links the package carries under the old names go.
 func Migrate(appDir string) error {
 	oldExe := filepath.Join(appDir, legacyApp)
-	newExe := filepath.Join(appDir, linuxPackage.app)
+	newExe := linuxPackage.launchPath(appDir)
 	if file := desktopFile(); file != "" {
-		if data, err := os.ReadFile(file); err == nil {
+		if data, err := os.ReadFile(file); err == nil && strings.Contains(string(data), `"`+oldExe+`"`) {
 			text := strings.ReplaceAll(string(data), `"`+oldExe+`"`, `"`+newExe+`"`)
-			text = strings.ReplaceAll(text, "Name="+oldAppName+"\n", "Name="+appName+"\n")
+			text = strings.ReplaceAll(text, "Name="+oldAppName+"\n", "Name=AMiR VPN\n")
 			if text != string(data) {
 				if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
 					return err

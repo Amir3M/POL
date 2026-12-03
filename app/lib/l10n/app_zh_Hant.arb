@@ -113,6 +113,7 @@
   "signInTooManyCodes": "錯誤的驗證碼過多。請重新開始登入。",
   "signInTimedOut": "登入耗時過長。請重新開始。",
   "signInNetwork": "無法連線到 Mozilla。請檢查網路後再試。",
+  "signInDns": "DNS 沒有回應。請在設定中開啟系統 DNS，或重設設定。",
   "coreConnecting": "正在連線到核心…",
   "coreLost": "與核心的連線已中斷，正在重試…",
   "cantReachCore": "無法連線到核心",
@@ -198,6 +199,7 @@
   "testingDelay": "正在測試…可能需要一分鐘",
   "search": "搜尋",
   "noAnswer": "無回應",
+  "noLocationAnswered": "此網路封鎖了伺服器。請在主頁點擊連線按鈕，應用程式會自行找到繞過封鎖的路徑。然後再測試一次。",
   "testedAgo": "測試於 {ago}",
   "delaySummary": "{total} 個中有 {answered} 個回應",
   "noServers": "尚無伺服器。核心連上 Mozilla 後就會顯示。",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "跳過 Mozilla，所有流量都經過 WARP。",
   "warpModeOff": "關閉",
   "warpModeOffHint": "不使用 WARP。",
-  "failWarpGaveUp": "WARP 無法連線。請重試。"
+  "failWarpGaveUp": "WARP 無法連線。請重試。",
+  "resetSettings": "重設設定",
+  "resetSettingsText": "確定要恢復為預設設定嗎？",
+  "reset": "重設",
+  "resetSettingsDone": "設定已重設"
 }

@@ -369,6 +369,11 @@ class CoreApi {
   Future<void> saveSettings(Map<String, Object?> config) =>
       _json('PUT', '/api/settings', {'config': config});
 
+  /// Puts the connection's settings back at their defaults; the location,
+  /// the routing, and the accounts stay.
+  Future<void> resetSettings() =>
+      _json('POST', '/api/settings/reset', const {});
+
   /// Sets system_proxy.mode: set or clear.
   Future<void> setSystemProxy(String mode) =>
       _json('POST', '/api/system-proxy', {'mode': mode});

@@ -13,7 +13,7 @@
 ; The inherited TUN service is managed from the app as needed.
 
 #define AppName "AMiR VPN"
-#define AppExe "arman-vpn.exe"
+#define AppExe "AMiR VPN.exe"
 #define AppDir "AMiR VPN"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -180,6 +180,7 @@ Type: filesandordirs; Name: "{app}\core"
 Type: filesandordirs; Name: "{app}\data"
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\{#AppExe}"
+Type: files; Name: "{app}\arman-vpn.exe"
 Type: files; Name: "{app}\firefox-vpn.exe"
 Type: files; Name: "{app}\native_assets.json"
 

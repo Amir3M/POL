@@ -51,7 +51,7 @@ func TestDailyLogFiles(t *testing.T) {
 	if _, err := f.Write([]byte("second day\n")); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(logNames(t, dir), " "); got != "arman-vpn-2026-03-01.log arman-vpn-2026-03-02.log" {
+	if got := strings.Join(logNames(t, dir), " "); got != "amir-vpn-2026-03-01.log amir-vpn-2026-03-02.log" {
 		t.Fatalf("files = %s", got)
 	}
 	data, _ := os.ReadFile(DayFile(dir, day(2)))
@@ -83,8 +83,8 @@ func TestLogsKeptForOneWeek(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	want := []string{"arman-vpn-2026-03-04.log", "arman-vpn-2026-03-05.log", "arman-vpn-2026-03-06.log", "arman-vpn-2026-03-07.log",
-		"arman-vpn-2026-03-08.log", "arman-vpn-2026-03-09.log", "arman-vpn-2026-03-10.log", "notes.txt"}
+	want := []string{"amir-vpn-2026-03-04.log", "amir-vpn-2026-03-05.log", "amir-vpn-2026-03-06.log", "amir-vpn-2026-03-07.log",
+		"amir-vpn-2026-03-08.log", "amir-vpn-2026-03-09.log", "amir-vpn-2026-03-10.log", "notes.txt"}
 	if got := logNames(t, dir); strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("files = %v", got)
 	}
@@ -94,7 +94,7 @@ func TestLogsKeptForOneWeek(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := logNames(t, dir)
-	if len(got) != 8 || got[0] != "arman-vpn-2026-03-05.log" || got[6] != "arman-vpn-2026-03-11.log" {
+	if len(got) != 8 || got[0] != "amir-vpn-2026-03-05.log" || got[6] != "amir-vpn-2026-03-11.log" {
 		t.Fatalf("after the eighth day started: %v", got)
 	}
 }
@@ -194,10 +194,12 @@ func TestDeletedLogFileIsCreatedAgain(t *testing.T) {
 
 // Old day files go after keepLogDays days, also those named before 1.0.9
 // (firefox-vpn-<day>.log); other files stay.
-func TestOldDayFilesAreRemovedUnderEitherName(t *testing.T) {
+func TestOldDayFilesAreRemovedUnderAllNames(t *testing.T) {
 	dir := t.TempDir()
 	today := time.Date(2026, 11, 4, 12, 0, 0, 0, time.Local)
 	files := map[string]bool{
+		"amir-vpn-2026-11-04.log":    true,
+		"amir-vpn-2026-10-01.log":    false,
 		"arman-vpn-2026-11-04.log":   true,
 		"arman-vpn-2026-10-01.log":   false,
 		"firefox-vpn-2026-11-03.log": true,

@@ -450,6 +450,11 @@ class MainActivity : FlutterActivity() {
         super.onPause()
     }
 
+    override fun onTrimMemory(level: Int) {
+        CrashReport.noteTrim("the app", level)
+        super.onTrimMemory(level)
+    }
+
     override fun onDestroy() {
         // Off, nothing needs the core once the UI is gone.
         if (isFinishing && !CoreService.on) CoreService.stopCore()

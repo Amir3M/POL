@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -125,8 +126,14 @@ func (d *Daemon) measureLocations(ctx context.Context, token string, codes []str
 	}
 	targets := proxy.FilterTargets(proxy.PingTargets(countries), codes)
 	now := time.Now()
-	if network, _ := networkNow(); network != d.pingSkipNetwork {
-		d.pingSkip, d.pingSkipNetwork = nil, network
+	// The skips belong to one way out: another network, or WARP starting
+	// or stopping to carry the connections, tests every location again.
+	way, _ := networkNow()
+	if warpActive.Load() {
+		way += " via WARP"
+	}
+	if way != d.pingSkipNetwork {
+		d.pingSkip, d.pingSkipNetwork = nil, way
 	}
 	measure := make([]proxy.Candidate, 0, len(targets))
 	for _, target := range targets {
@@ -161,7 +168,14 @@ func (d *Daemon) measureLocations(ctx context.Context, token string, codes []str
 	}
 	results := pingLocations(ctx, measure, token, progress.Update)
 	now = time.Now()
+	// None answered: the network does not let the measurement through (a
+	// filtered one, before WARP), which says nothing of the locations; they
+	// are all tested again next time.
+	noneAnswered := !slices.ContainsFunc(results, proxy.LocationPing.OK)
 	for _, r := range results {
+		if noneAnswered {
+			break
+		}
 		code := strings.ToUpper(r.Code)
 		if !r.OK() || r.PingMS > slowPingMS {
 			if d.pingSkip == nil {

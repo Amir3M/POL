@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Nhập sai mã quá nhiều lần. Hãy đăng nhập lại từ đầu.",
   "signInTimedOut": "Đăng nhập mất quá nhiều thời gian. Hãy bắt đầu lại.",
   "signInNetwork": "Không kết nối được tới Mozilla. Hãy kiểm tra internet rồi thử lại.",
+  "signInDns": "DNS không phản hồi. Bật DNS hệ thống trong Cài đặt, hoặc đặt lại cài đặt.",
   "coreConnecting": "Đang kết nối với lõi…",
   "coreLost": "Mất kết nối với lõi. Đang thử lại…",
   "cantReachCore": "Không kết nối được với lõi",
@@ -198,6 +199,7 @@
   "testingDelay": "Đang đo… có thể mất một phút",
   "search": "Tìm kiếm",
   "noAnswer": "Không phản hồi",
+  "noLocationAnswered": "Các máy chủ bị chặn trên mạng này. Hãy nhấn nút kết nối ở trang chính; ứng dụng sẽ tự tìm cách vượt chặn. Sau đó kiểm tra lại.",
   "testedAgo": "Đã đo {ago}",
   "delaySummary": "{answered} / {total} đã phản hồi",
   "noServers": "Chưa có máy chủ. Danh sách sẽ hiện khi lõi kết nối được với Mozilla.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "Bỏ qua Mozilla và mọi thứ đi qua WARP.",
   "warpModeOff": "Tắt",
   "warpModeOffHint": "Không dùng WARP.",
-  "failWarpGaveUp": "WARP không kết nối được. Hãy thử lại."
+  "failWarpGaveUp": "WARP không kết nối được. Hãy thử lại.",
+  "resetSettings": "Đặt lại cài đặt",
+  "resetSettingsText": "Bạn có chắc muốn quay lại cài đặt mặc định không?",
+  "reset": "Đặt lại",
+  "resetSettingsDone": "Đã đặt lại cài đặt"
 }

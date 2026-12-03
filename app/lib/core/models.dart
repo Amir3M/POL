@@ -744,6 +744,9 @@ abstract final class SignInError {
   static const tooManyCodes = 'too_many_codes';
   static const timedOut = 'timed_out';
   static const network = 'network';
+
+  /// The DNS servers in the settings failed, the system's DNS is not used.
+  static const dns = 'dns';
   static const blocked = 'blocked';
   static const tokenBlocked = 'token_blocked';
 }

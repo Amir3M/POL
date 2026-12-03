@@ -23,6 +23,7 @@ import (
 	"github.com/armanlife/arman-vpn-client/core/internal/routing"
 	"github.com/armanlife/arman-vpn-client/core/internal/securefile"
 	"github.com/armanlife/arman-vpn-client/core/internal/serverlist"
+	"github.com/armanlife/arman-vpn-client/core/internal/sysinfo"
 	"github.com/armanlife/arman-vpn-client/core/internal/update"
 	"github.com/armanlife/arman-vpn-client/core/internal/version"
 	"github.com/armanlife/arman-vpn-client/core/internal/warp"
@@ -116,6 +117,9 @@ type Daemon struct {
 	warpKey atomic.Pointer[string]
 	// warpRestart lets one restart of WARP on a new network run at a time.
 	warpRestart sync.Mutex
+	// warpIdle counts the proxy's turns on and off, so the WARP kept after
+	// one off (idleWarp) is stopped only if no turn came since.
+	warpIdle atomic.Uint64
 	// warpProvision registers WARP's identity ahead of time
 	// (warp_provision.go).
 	warpProvision warpProvision
@@ -250,7 +254,8 @@ type Daemon struct {
 	pingPass *guardian.ProxyPassInfo
 	// pingSkip holds, by country code, until when a location that was slow
 	// or did not answer is left out of the measurements (slowPingSkip), on
-	// the network pingSkipNetwork; pingMu guards both.
+	// the way out pingSkipNetwork (the network, and whether through WARP);
+	// pingMu guards both.
 	pingSkip        map[string]time.Time
 	pingSkipNetwork string
 }
@@ -320,6 +325,11 @@ func (d *Daemon) Run() error {
 	defer close(d.finished)
 	cfg := d.config()
 	logx.Info("service starting version=%s profile=%s data_dir=%s accounts=%d switch_threshold=%g%%", version.Current, evasion.Name(), d.paths.Dir, d.mgr.Len(), cfg.Accounts.SwitchThresholdPercent)
+	// Which system a report came from (Android's app logs the device).
+	if name := sysinfo.OS(); name != "" {
+		logx.Info("system os=%q arch=%s", name, runtime.GOARCH)
+	}
+	logx.Info("settings %s", settingsSummary(cfg))
 	token, err := newLocalToken()
 	if err != nil {
 		return err
@@ -380,6 +390,10 @@ func (d *Daemon) Shutdown() {
 	}
 	d.stopWarpProvision()
 	warp.Default.Stop()
+	// The phone's process hosts the next start too: with the engine gone,
+	// that one must not take WARP for carrying the connections (it then
+	// never started the engine, and sent them to its closed port).
+	warpActive.Store(false)
 }
 
 // superviseEngine keeps the proxy engine running: it starts the engine,
@@ -542,6 +556,11 @@ func (d *Daemon) setOn(on bool) {
 	d.mu.Unlock()
 	if changed {
 		logx.Info("proxy turned on=%t", on)
+		if on {
+			d.warpIdle.Add(1) // WARP kept since it was turned off is used again
+		} else {
+			d.idleWarp()
+		}
 		d.RequestRestart()
 	}
 }
@@ -609,6 +628,14 @@ func (d *Daemon) networkChange(up bool) {
 	logx.Info("network changed connected=%t", up)
 	netstate.SetLabel("") // another network: its operator is asked again
 	d.forgetOperator()
+	if !up {
+		warp.NoteNetworkLost()
+	}
+	if d.isOff() {
+		// WARP kept while the proxy is off (idleWarp) belonged to the
+		// network that is gone.
+		d.endIdleWarp(d.warpIdle.Load(), "the network changed while the proxy is off")
+	}
 	if !up {
 		return
 	}
@@ -1118,6 +1145,9 @@ func (d *Daemon) updateSettings(next config.Config, newPassword *string) (settin
 		restartDashboard: !d.privateDashboard && next.Dashboard.Listen != prev.Dashboard.Listen,
 	}
 	logx.Info("settings saved restart_proxy=%v restart_dashboard=%v", change.restartEngine, change.restartDashboard)
+	if summary := settingsSummary(next); summary != settingsSummary(prev) {
+		logx.Info("settings %s", summary)
+	}
 	if routingChanged(next.Routing, prev.Routing) {
 		// Applied live: new connections take the new route.
 		d.applyRouting(next.Routing)

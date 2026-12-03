@@ -32,7 +32,7 @@ $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{1ED2
 $dir = (Get-ItemProperty $uninstallKey -ErrorAction SilentlyContinue).InstallLocation
 if (-not $dir) { throw 'AMiR VPN is not installed for this user; run the Setup once' }
 $dir = $dir.TrimEnd('\')
-$appExe = "$dir\arman-vpn.exe"
+$appExe = "$dir\AMiR VPN.exe"
 $dataDir = "$dir\user-data"
 
 # The same build as scripts\build-windows.ps1, the core into app\build.
@@ -116,7 +116,7 @@ function Get-Installed {
 
 $running = @(Get-Installed)
 # The app may still run under its name before 1.0.9.
-$appExes = @($appExe, "$dir\firefox-vpn.exe")
+$appExes = @($appExe, "$dir\arman-vpn.exe", "$dir\firefox-vpn.exe")
 $appWasRunning = [bool]($running | Where-Object { $_.Path -in $appExes })
 $wasOn = $false
 if ($running) {
@@ -162,7 +162,7 @@ Write-Host "Installed $version in $dir"
 # app's core asks only when the service is older, and a test build keeps
 # the version. It refuses a build its key did not sign (then install it
 # again: core\arman-vpn-tun.exe install, with the administrator prompt).
-if (Get-Service ArmanVPNTun -ErrorAction SilentlyContinue) {
+if (Get-Service AMiRVPNTun -ErrorAction SilentlyContinue) {
     $p = Start-Process -FilePath "$dir\core\arman-vpn-tun.exe" -ArgumentList update -Wait -PassThru -NoNewWindow -RedirectStandardError "$coreOut\tun-update.txt"
     $why = (Get-Content "$coreOut\tun-update.txt" -Raw -ErrorAction SilentlyContinue)
     if ($p.ExitCode -eq 0) { Write-Host 'The TUN service updated itself' }

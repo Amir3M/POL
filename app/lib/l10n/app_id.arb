@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Terlalu banyak kode salah. Mulai masuk dari awal.",
   "signInTimedOut": "Proses masuk terlalu lama. Mulai lagi.",
   "signInNetwork": "Mozilla tidak dapat dihubungi. Periksa internet Anda lalu coba lagi.",
+  "signInDns": "DNS tidak menjawab. Aktifkan DNS sistem di Pengaturan, atau atur ulang pengaturan.",
   "coreConnecting": "Menghubungkan ke core…",
   "coreLost": "Koneksi ke core terputus. Mencoba lagi…",
   "cantReachCore": "Tidak dapat terhubung ke core",
@@ -198,6 +199,7 @@
   "testingDelay": "Menguji… bisa sampai satu menit",
   "search": "Cari",
   "noAnswer": "Tidak merespons",
+  "noLocationAnswered": "Server diblokir di internet ini. Tekan tombol sambung di halaman utama; aplikasi akan menemukan sendiri jalan untuk melewati blokir. Lalu uji lagi.",
   "testedAgo": "Diuji {ago}",
   "delaySummary": "{answered} dari {total} merespons",
   "noServers": "Belum ada server. Server akan muncul setelah core terhubung ke Mozilla.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "Mozilla dilewati dan semuanya lewat WARP.",
   "warpModeOff": "Mati",
   "warpModeOffHint": "WARP tidak dipakai.",
-  "failWarpGaveUp": "WARP gagal tersambung. Coba lagi."
+  "failWarpGaveUp": "WARP gagal tersambung. Coba lagi.",
+  "resetSettings": "Atur ulang pengaturan",
+  "resetSettingsText": "Yakin ingin kembali ke pengaturan bawaan?",
+  "reset": "Atur ulang",
+  "resetSettingsDone": "Pengaturan diatur ulang"
 }

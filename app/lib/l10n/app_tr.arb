@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Çok fazla yanlış kod girildi. Oturum açmaya baştan başlayın.",
   "signInTimedOut": "Oturum açma çok uzun sürdü. Yeniden başlayın.",
   "signInNetwork": "Mozilla'ya ulaşılamadı. İnternetinizi kontrol edip yeniden deneyin.",
+  "signInDns": "DNS yanıt vermedi. Ayarlarda sistem DNS'ini açın veya ayarları sıfırlayın.",
   "coreConnecting": "Çekirdeğe bağlanılıyor…",
   "coreLost": "Çekirdekle bağlantı koptu. Yeniden deneniyor…",
   "cantReachCore": "Çekirdeğe ulaşılamıyor",
@@ -198,6 +199,7 @@
   "testingDelay": "Test ediliyor… bu bir dakika sürebilir",
   "search": "Ara",
   "noAnswer": "Yanıt yok",
+  "noLocationAnswered": "Sunucular bu internette engelli. Ana sayfada bağlan düğmesine basın; uygulama engeli aşmanın yolunu kendisi bulur. Sonra yeniden test edin.",
   "testedAgo": "{ago} test edildi",
   "delaySummary": "{total} konumdan {answered} tanesi yanıt verdi",
   "noServers": "Henüz sunucu yok. Çekirdek Mozilla'ya ulaşınca burada görünür.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "Mozilla atlanır ve her şey WARP üzerinden gider.",
   "warpModeOff": "Kapalı",
   "warpModeOffHint": "WARP kullanılmaz.",
-  "failWarpGaveUp": "WARP bağlanamadı. Tekrar deneyin."
+  "failWarpGaveUp": "WARP bağlanamadı. Tekrar deneyin.",
+  "resetSettings": "Ayarları sıfırla",
+  "resetSettingsText": "Varsayılan ayarlara dönmek istediğinizden emin misiniz?",
+  "reset": "Sıfırla",
+  "resetSettingsDone": "Ayarlar sıfırlandı"
 }

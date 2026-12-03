@@ -28,6 +28,26 @@ import (
 // process_darwin.go runs first: its file sorts first.)
 func init() { thePackage = windowsPackage }
 
+func TestBrandedLauncherAndCompatibilityEntry(t *testing.T) {
+	for _, pkg := range []appPackage{windowsPackage, linuxPackage} {
+		dir := t.TempDir()
+		compat := filepath.Join(dir, pkg.app)
+		if err := os.WriteFile(compat, []byte("app"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if got := pkg.launchPath(dir); got != compat {
+			t.Fatalf("older package: got %q, want %q", got, compat)
+		}
+		branded := filepath.Join(dir, pkg.launcher)
+		if err := os.WriteFile(branded, []byte("app"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if got := pkg.launchPath(dir); got != branded {
+			t.Fatalf("branded package: got %q, want %q", got, branded)
+		}
+	}
+}
+
 // release is a test release: its files by name, served under
 // /releases/download/v<version>/.
 type release struct {

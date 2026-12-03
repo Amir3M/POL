@@ -37,7 +37,7 @@ type tunHost interface {
 	ReconnectUpstream()
 	TunPrograms() []config.TunProgram
 	TunMTU() int
-	VPNUDPPorts() []proxy.PortRange
+	TunUDPPorts() []proxy.PortRange
 	NoteRefusedUDP(program, path string)
 }
 
@@ -76,9 +76,11 @@ type tunSync struct {
 	// app was just updated).
 	refresh bool
 	// protocol is the session's protocol version; programs are the
-	// programs that skip the VPN as the service last got them.
+	// programs that skip the VPN, and udpPorts the UDP ports the core
+	// takes, as the service last got them.
 	protocol int
 	programs []tunapi.Program
+	udpPorts []tunapi.PortRange
 }
 
 func newTunSync(host tunHost, bundled string) *tunSync {
@@ -144,6 +146,7 @@ func (t *tunSync) run(ctx context.Context) {
 			t.host.SetTunStatus(service.TunStatus{State: service.TunOff})
 		}
 		t.syncPrograms()
+		t.syncUDPPorts()
 		var events <-chan tunapi.Message
 		if t.conn != nil {
 			events = t.events
@@ -199,6 +202,33 @@ func (t *tunSync) syncPrograms() {
 	}
 }
 
+// tunUDPPorts are the UDP ports the core takes, as the service takes them.
+func tunUDPPorts(ports []proxy.PortRange) []tunapi.PortRange {
+	out := make([]tunapi.PortRange, 0, len(ports))
+	for _, r := range ports {
+		out = append(out, tunapi.PortRange{From: r.From, To: r.To})
+	}
+	return out
+}
+
+// syncUDPPorts gives a running TUN the UDP ports the core takes again when
+// they changed (protocol 4): WARP started or stopped carrying the
+// connections, and with them UDP to any port. An older service keeps the
+// ports it opened with.
+func (t *tunSync) syncUDPPorts() {
+	if t.conn == nil || t.protocol < 4 {
+		return
+	}
+	ports := tunUDPPorts(t.host.TunUDPPorts())
+	if slices.Equal(ports, t.udpPorts) {
+		return
+	}
+	if t.conn.Send(tunapi.Message{Type: tunapi.TypeUDPPorts, UDPPorts: ports}) == nil {
+		t.udpPorts = ports
+		logx.Info("TUN: UDP ports through the VPN updated ranges=%d", len(ports))
+	}
+}
+
 // tunError is why a start failed, with its status code.
 type tunError struct {
 	code string
@@ -229,10 +259,7 @@ func (t *tunSync) start(ctx context.Context) {
 	}
 	// A service of an older protocol ignores the programs, or the UDP.
 	programs := tunPrograms(t.host.TunPrograms())
-	var udpPorts []tunapi.PortRange
-	for _, r := range t.host.VPNUDPPorts() {
-		udpPorts = append(udpPorts, tunapi.PortRange{From: r.From, To: r.To})
-	}
+	udpPorts := tunUDPPorts(t.host.TunUDPPorts())
 	// tun.mtu; a service of an older protocol keeps its own.
 	reply, err := t.ask(conn, tunapi.Message{Type: tunapi.TypeOpen, Proxy: addr, Username: user, Password: password, Programs: programs, UDPPorts: udpPorts, MTU: t.host.TunMTU()})
 	if err == nil && (reply.Type != tunapi.TypeOpened || reply.Interface == nil) {
@@ -283,7 +310,7 @@ func (t *tunSync) start(ctx context.Context) {
 		}
 	}()
 	t.conn, t.events = conn, events
-	t.protocol, t.programs = tunapi.Common(peer.Protocol, peer.MinProtocol), programs
+	t.protocol, t.programs, t.udpPorts = tunapi.Common(peer.Protocol, peer.MinProtocol), programs, udpPorts
 	t.failures, t.retryAt = 0, time.Time{}
 	logx.Info("TUN on adapter=%q index=%d", iface.Name, iface.Index)
 	t.host.SetTunStatus(service.TunStatus{State: service.TunOn, ServiceVersion: serviceVersion})

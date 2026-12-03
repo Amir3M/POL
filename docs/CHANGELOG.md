@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.8
+
+- Integrated upstream v1.0.22, including the fix for the connection crash on Android 10 and earlier.
+- Improved WARP startup and recovery, DNS handling during sign-in, and UDP connections.
+- Added a reset for connection settings that keeps accounts and the selected location. The desktop mode switch stays accessible in narrow windows.
+- Bundled the Visual C++ runtime with the Windows downloads. The Windows and Linux desktop apps now run under their AMiR names.
+
 ## 1.0.7
 
 - Added Cloudflare WARP on Android, Windows and Linux. Automatic mode tries the direct Mozilla connection first, then WARP if needed. WARP-only mode uses Cloudflare as the exit.

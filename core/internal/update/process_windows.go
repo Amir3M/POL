@@ -162,7 +162,7 @@ func startUpdater(exe, dataDir string) error {
 
 // startApp starts the app in appDir with args.
 func startApp(appDir string, args []string) error {
-	cmd := exec.Command(filepath.Join(appDir, thePackage.app), args...)
+	cmd := exec.Command(thePackage.launchPath(appDir), args...)
 	cmd.Dir = appDir
 	if err := cmd.Start(); err != nil {
 		return err

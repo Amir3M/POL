@@ -408,6 +408,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signInNetwork => '无法连接 Mozilla。请检查网络后重试。';
 
   @override
+  String get signInDns => 'DNS 没有响应。请在设置中打开系统 DNS，或重置设置。';
+
+  @override
   String get coreConnecting => '正在连接核心…';
 
   @override
@@ -679,6 +682,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noAnswer => '无响应';
+
+  @override
+  String get noLocationAnswered =>
+      '此网络屏蔽了服务器。请在主页点击连接按钮，应用会自行找到绕过屏蔽的路径。然后再测试一次。';
 
   @override
   String testedAgo(String ago) {
@@ -1808,6 +1815,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP 无法连接。请重试。';
+
+  @override
+  String get resetSettings => '重置设置';
+
+  @override
+  String get resetSettingsText => '确定要恢复为默认设置吗？';
+
+  @override
+  String get reset => '重置';
+
+  @override
+  String get resetSettingsDone => '设置已重置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2212,6 +2231,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get signInNetwork => '無法連線到 Mozilla。請檢查網路後再試。';
 
   @override
+  String get signInDns => 'DNS 沒有回應。請在設定中開啟系統 DNS，或重設設定。';
+
+  @override
   String get coreConnecting => '正在連線到核心…';
 
   @override
@@ -2483,6 +2505,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get noAnswer => '無回應';
+
+  @override
+  String get noLocationAnswered =>
+      '此網路封鎖了伺服器。請在主頁點擊連線按鈕，應用程式會自行找到繞過封鎖的路徑。然後再測試一次。';
 
   @override
   String testedAgo(String ago) {
@@ -3614,4 +3640,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get failWarpGaveUp => 'WARP 無法連線。請重試。';
+
+  @override
+  String get resetSettings => '重設設定';
+
+  @override
+  String get resetSettingsText => '確定要恢復為預設設定嗎？';
+
+  @override
+  String get reset => '重設';
+
+  @override
+  String get resetSettingsDone => '設定已重設';
 }

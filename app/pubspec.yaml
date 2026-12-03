@@ -2,7 +2,7 @@ name: arman_vpn
 description: "Cross-platform shell for the Go VPN core"
 publish_to: 'none'
 
-version: 1.0.7+167
+version: 1.0.8+168
 
 environment:
   sdk: ^3.13.5
@@ -30,7 +30,7 @@ flutter:
   generate: true
 
   assets:
-    # The fox shield beside the app's name (tool/app_icons.py).
+    # AMiR VPN bridge mark.
     - assets/logo.png
     - assets/tray/
     # Country flags from flag-icons (MIT, assets/flags/LICENSE), the same

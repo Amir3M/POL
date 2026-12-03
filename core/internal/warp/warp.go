@@ -30,6 +30,7 @@ import (
 
 	"github.com/armanlife/arman-vpn-client/core/internal/evasion"
 	"github.com/armanlife/arman-vpn-client/core/internal/logx"
+	"github.com/armanlife/arman-vpn-client/core/internal/netstate"
 )
 
 // binary is the engine's path set by SetBinary; empty looks beside the
@@ -190,6 +191,14 @@ var Default = &Engine{}
 // (SetOnReady).
 var onReady atomic.Pointer[func()]
 
+// networkLost counts the times the network went away (NoteNetworkLost).
+var networkLost atomic.Uint64
+
+// NoteNetworkLost says the network went away: a search that found no
+// gateway meanwhile does not move on to the next way, which would then be
+// kept for a network it does not fit.
+func NoteNetworkLost() { networkLost.Add(1) }
+
 // SetOnReady sets what runs each time the engine has a tunnel: the core
 // keeps the gateway that worked for the network's operator then.
 func SetOnReady(f func()) { onReady.Store(&f) }
@@ -306,6 +315,7 @@ func (e *Engine) supervise(ctx context.Context, bin, dir, addr string, ways []ev
 	for attempt := 0; ctx.Err() == nil; attempt++ {
 		e.way.Store(int32(way))
 		started := time.Now()
+		lost := networkLost.Load()
 		end, err := e.run(ctx, bin, dir, addr, ways[way], markReady)
 		e.ready.Store(false)
 		if ctx.Err() != nil {
@@ -313,6 +323,18 @@ func (e *Engine) supervise(ctx context.Context, bin, dir, addr string, ways []ev
 		}
 		if end.ready {
 			tried = 0
+		}
+		if end.noGateway && (networkLost.Load() != lost || netstate.ReportedDown()) {
+			// The network went away during the search: no gateway could
+			// answer any way, and this one is tried again.
+			wait := restartSteps[min(attempt, len(restartSteps)-1)]
+			logx.Warn("WARP: no gateway answered while the network was away; trying way=%s again in %s", ways[way].Name, wait)
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(wait):
+			}
+			continue
 		}
 		if end.noGateway {
 			tried++
@@ -389,6 +411,9 @@ func (e *Engine) run(ctx context.Context, bin, dir, addr string, w evasion.Tunne
 	if err := cmd.Start(); err != nil {
 		return runEnd{}, fmt.Errorf("starting %s: %w", filepath.Base(bin), err)
 	}
+	// Its own process: a log that ends here shows where a phone that ends
+	// apps with child processes ended this one.
+	logx.Info("WARP: engine process started pid=%d way=%s", cmd.Process.Pid, w.Name)
 	var end runEnd
 	e.follow(out, func() {
 		end.ready = true

@@ -14,4 +14,10 @@
         android:contentDescription="@string/widget_connect"
         android:scaleType="fitCenter"
         android:src="@drawable/widget_button_off" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/pol_bridge_mark" />
 </FrameLayout>

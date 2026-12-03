@@ -116,7 +116,7 @@ func TestBackupImportAddsAndUpdates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if contents.Info == nil || contents.Info.Accounts != 2 || len(contents.Accounts) != 2 {
+	if contents.Info == nil || contents.Info.App != "AMiR VPN" || contents.Info.Accounts != 2 || len(contents.Accounts) != 2 {
 		t.Fatalf("inspect = %+v", contents)
 	}
 	for _, a := range contents.Accounts {

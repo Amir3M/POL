@@ -113,6 +113,7 @@
   "signInTooManyCodes": "Demasiados códigos incorrectos. Vuelva a iniciar sesión desde el principio.",
   "signInTimedOut": "El inicio de sesión tardó demasiado. Vuelva a empezar.",
   "signInNetwork": "No se pudo conectar con Mozilla. Revise su internet y vuelva a intentarlo.",
+  "signInDns": "El DNS no respondió. Active el DNS del sistema en Ajustes, o restablezca los ajustes.",
   "coreConnecting": "Conectando al núcleo…",
   "coreLost": "Se perdió la conexión con el núcleo. Reintentando…",
   "cantReachCore": "No se puede contactar al núcleo",
@@ -198,6 +199,7 @@
   "testingDelay": "Probando… puede tardar un minuto",
   "search": "Buscar",
   "noAnswer": "Sin respuesta",
+  "noLocationAnswered": "Los servidores están bloqueados en este internet. Pulse el botón de conectar en la página principal; la app encontrará sola un camino para evitar el bloqueo. Después vuelva a probar.",
   "testedAgo": "Probado {ago}",
   "delaySummary": "{answered} de {total} respondieron",
   "noServers": "Aún no hay servidores. Aparecerán cuando el núcleo contacte a Mozilla.",
@@ -535,5 +537,9 @@
   "warpModeOnlyHint": "Se omite Mozilla y todo pasa por WARP.",
   "warpModeOff": "Desactivado",
   "warpModeOffHint": "No se usa WARP.",
-  "failWarpGaveUp": "WARP no pudo conectarse. Inténtelo de nuevo."
+  "failWarpGaveUp": "WARP no pudo conectarse. Inténtelo de nuevo.",
+  "resetSettings": "Restablecer ajustes",
+  "resetSettingsText": "¿Seguro que quieres volver a los ajustes predeterminados?",
+  "reset": "Restablecer",
+  "resetSettingsDone": "Ajustes restablecidos"
 }

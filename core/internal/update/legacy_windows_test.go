@@ -24,6 +24,9 @@ func TestMigrateRenamesSetupsEntryAndRemovesThePlaceholder(t *testing.T) {
 		uninstallKey = old
 	})
 	app := t.TempDir()
+	if err := os.WriteFile(filepath.Join(app, windowsPackage.launcher), []byte("app"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	os.MkdirAll(filepath.Join(app, "core"), 0o755)
 	placeholder := filepath.Join(app, legacyCore)
 	os.WriteFile(placeholder, nil, 0o644)
@@ -56,14 +59,14 @@ func TestMigrateRenamesSetupsEntryAndRemovesThePlaceholder(t *testing.T) {
 	if err := Migrate(app); err != nil {
 		t.Fatal(err)
 	}
-	if value("DisplayName") != "Arman VPN" || value("DisplayIcon") != filepath.Join(app, "arman-vpn.exe") {
+	if value("DisplayName") != "AMiR VPN" || value("DisplayIcon") != filepath.Join(app, "AMiR VPN.exe") {
 		t.Fatalf("entry: %q, %q", value("DisplayName"), value("DisplayIcon"))
 	}
 	if _, err := os.Stat(placeholder); err != nil {
 		t.Fatalf("a real file went: %v", err)
 	}
 	// Once more: nothing changes.
-	if err := Migrate(app); err != nil || value("DisplayName") != "Arman VPN" {
+	if err := Migrate(app); err != nil || value("DisplayName") != "AMiR VPN" {
 		t.Fatalf("again: %v, %q", err, value("DisplayName"))
 	}
 }

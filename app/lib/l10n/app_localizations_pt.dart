@@ -422,6 +422,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível alcançar a Mozilla. Verifique sua internet e tente de novo.';
 
   @override
+  String get signInDns =>
+      'O DNS não respondeu. Ative o DNS do sistema nas configurações, ou redefina as configurações.';
+
+  @override
   String get coreConnecting => 'Conectando ao núcleo…';
 
   @override
@@ -701,6 +705,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noAnswer => 'Sem resposta';
+
+  @override
+  String get noLocationAnswered =>
+      'Os servidores estão bloqueados nesta internet. Toque no botão de conectar na página inicial; o app encontra sozinho um caminho para contornar o bloqueio. Depois teste de novo.';
 
   @override
   String testedAgo(String ago) {
@@ -1895,4 +1903,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get failWarpGaveUp =>
       'O WARP não conseguiu conectar. Tente novamente.';
+
+  @override
+  String get resetSettings => 'Redefinir configurações';
+
+  @override
+  String get resetSettingsText =>
+      'Tem certeza de que quer voltar às configurações padrão?';
+
+  @override
+  String get reset => 'Redefinir';
+
+  @override
+  String get resetSettingsDone => 'Configurações redefinidas';
 }

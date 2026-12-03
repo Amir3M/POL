@@ -7,6 +7,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/armanlife/arman-vpn-client/core/internal/routing"
 )
 
 func TestLoadCreatesDefaultConfig(t *testing.T) {
@@ -596,5 +599,58 @@ func TestWarpRulesFollowDefaults(t *testing.T) {
 		if !slices.Equal(cfg.Routing.Warp, c.want) {
 			t.Errorf("%s: %v", c.name, cfg.Routing.Warp)
 		}
+	}
+}
+
+// A reset puts the connection's settings back and keeps the user's own
+// choices; the typed relay and upstream proxy stay, turned off.
+func TestResetConnection(t *testing.T) {
+	cfg := Default()
+	cfg.Proxy.Country = "de"
+	cfg.Proxy.Listen = "0.0.0.0:1080"
+	cfg.Proxy.Transport = "h3"
+	cfg.Proxy.IPVersion = "ipv6"
+	cfg.Network.HelloSplit = "record"
+	cfg.Network.SharedRelayEnabled = false
+	cfg.Network.APIRelay = "https://relay.example/"
+	cfg.Network.APIRelayEnabled = true
+	cfg.Network.UpstreamProxy = "127.0.0.1:2080"
+	cfg.Network.UpstreamProxyEnabled = true
+	cfg.Network.WarpEnabled = false
+	cfg.Network.WarpAlways = true
+	cfg.Network.Edge = "1.2.3.4"
+	cfg.DNS = DNS{Servers: []string{"9.9.9.9"}}
+	cfg.Tun.MTU = 1280
+	cfg.Routing.Region = "ru"
+	cfg.Routing.Direct = []string{"domain:example.com"}
+	cfg.Routing.GeoSiteURL = "https://lists.example/geosite.dat"
+	cfg.Routing.UpdateInterval = Duration(time.Hour)
+
+	got := ResetConnection(cfg)
+	def := Default()
+	if got.Proxy.Transport != "h2" || got.Proxy.IPVersion != "auto" {
+		t.Fatalf("proxy: %+v", got.Proxy)
+	}
+	if got.Network.HelloSplit != def.Network.HelloSplit || !got.Network.SharedRelayEnabled ||
+		!got.Network.WarpEnabled || got.Network.WarpAlways || got.Network.Edge != "" {
+		t.Fatalf("network: %+v", got.Network)
+	}
+	if got.Network.APIRelay != "https://relay.example/" || got.Network.APIRelayEnabled ||
+		got.Network.UpstreamProxy != "127.0.0.1:2080" || got.Network.UpstreamProxyEnabled {
+		t.Fatalf("the typed addresses: %+v", got.Network)
+	}
+	if !slices.Equal(got.DNS.Servers, def.DNS.Servers) || !got.DNS.FallbackToSystem || got.Tun.MTU != 0 {
+		t.Fatalf("dns or tun: %+v %+v", got.DNS, got.Tun)
+	}
+	if got.Proxy.Country != "de" || got.Proxy.Listen != "0.0.0.0:1080" ||
+		got.Routing.Region != "ru" || !slices.Equal(got.Routing.Direct, []string{"domain:example.com"}) {
+		t.Fatalf("the user's choices: %+v %+v", got.Proxy, got.Routing)
+	}
+	if src := routing.RegionSource("ru"); got.Routing.GeoSiteURL != src.GeoSiteURL || got.Routing.GeoIPURL != src.GeoIPURL ||
+		got.Routing.UpdateInterval != def.Routing.UpdateInterval {
+		t.Fatalf("the lists: %+v", got.Routing)
+	}
+	if err := got.Validate(); err != nil {
+		t.Fatal(err)
 	}
 }

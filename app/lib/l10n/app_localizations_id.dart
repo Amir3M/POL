@@ -420,6 +420,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Mozilla tidak dapat dihubungi. Periksa internet Anda lalu coba lagi.';
 
   @override
+  String get signInDns =>
+      'DNS tidak menjawab. Aktifkan DNS sistem di Pengaturan, atau atur ulang pengaturan.';
+
+  @override
   String get coreConnecting => 'Menghubungkan ke core…';
 
   @override
@@ -698,6 +702,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noAnswer => 'Tidak merespons';
+
+  @override
+  String get noLocationAnswered =>
+      'Server diblokir di internet ini. Tekan tombol sambung di halaman utama; aplikasi akan menemukan sendiri jalan untuk melewati blokir. Lalu uji lagi.';
 
   @override
   String testedAgo(String ago) {
@@ -1883,4 +1891,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP gagal tersambung. Coba lagi.';
+
+  @override
+  String get resetSettings => 'Atur ulang pengaturan';
+
+  @override
+  String get resetSettingsText => 'Yakin ingin kembali ke pengaturan bawaan?';
+
+  @override
+  String get reset => 'Atur ulang';
+
+  @override
+  String get resetSettingsDone => 'Pengaturan diatur ulang';
 }

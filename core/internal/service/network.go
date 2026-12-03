@@ -66,8 +66,9 @@ func configureDNS(cfg config.DNS) error {
 // server-list, geo-file, and flag requests are affected; the VPN traffic
 // keeps talking to Mozilla's proxy directly. n.APIRelayECH hides the
 // relay's name with Encrypted Client Hello (echDialer).
-// lastWarpOnly is network.warp_only as configureAPIRelay last applied it.
-var lastWarpOnly atomic.Bool
+// lastWarpOnly and lastWarpAlways are network.warp_only and
+// network.warp_always as configureAPIRelay last applied them.
+var lastWarpOnly, lastWarpAlways atomic.Bool
 
 func configureAPIRelay(n config.Network) error {
 	hellosplit.Set(n.HelloSplit)
@@ -76,6 +77,13 @@ func configureAPIRelay(n config.Network) error {
 	}
 	if lastWarpOnly.Swap(warpOnly(n)) != warpOnly(n) {
 		// In or out of WARP alone: the next connection decides again.
+		warpActive.Store(false)
+	}
+	if lastWarpAlways.Swap(warpAlways(n)) != warpAlways(n) {
+		// In or out of "always through WARP": back on Automatic, the next
+		// connection tries directly first again, instead of staying on the
+		// WARP the other mode used. The engine keeps running, and is used
+		// at once when the direct connection does not get through.
 		warpActive.Store(false)
 	}
 	if !warpWanted(n) && !warpOnly(n) {
@@ -87,11 +95,15 @@ func configureAPIRelay(n config.Network) error {
 	if err := resolver.SetUpstreamProxy(proxyKind, proxyAddress, username, password); err != nil {
 		return err
 	}
-	// The sites the routing rules send through WARP alone (routing.warp).
+	// The sites the routing rules send through WARP alone (routing.warp),
+	// and UDP: to the ports Mozilla does not carry (calls), or all of it
+	// when WARP alone is used.
 	if viaWarp {
 		proxy.SetWarpDial(warpDialer(proxyAddress))
+		proxy.SetWarpUDP(warpUDPOpener(proxyAddress), warpOnly(n))
 	} else {
 		proxy.SetWarpDial(nil)
+		proxy.SetWarpUDP(nil, false)
 	}
 	switch {
 	case viaWarp:

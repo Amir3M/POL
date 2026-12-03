@@ -86,6 +86,7 @@ const (
 type appPackage struct {
 	name        func(v string) string
 	releaseName string
+	launcher    string // preferred executable in branded desktop packages
 	app, core   string
 	unpack      func(file, dir string) error
 }
@@ -94,6 +95,7 @@ type appPackage struct {
 var windowsPackage = appPackage{
 	name:        func(v string) string { return "Arman-VPN-" + v + "-Windows-x64.zip" },
 	releaseName: "amir-vpn-windows-x64.zip",
+	launcher:    "AMiR VPN.exe",
 	app:         "arman-vpn.exe",
 	core:        "core/arman-vpn-core.exe",
 	unpack:      unzip,
@@ -102,6 +104,18 @@ var windowsPackage = appPackage{
 // thePackage is this system's: the Windows zip, or the Linux or macOS
 // archive (untar.go; process_linux.go and process_darwin.go set it).
 var thePackage = windowsPackage
+
+// Older packages have only app, which is also the entry older updaters
+// require in a new archive. Start the branded launcher when present.
+func (p appPackage) launchPath(dir string) string {
+	if p.launcher != "" {
+		path := filepath.Join(dir, p.launcher)
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+			return path
+		}
+	}
+	return filepath.Join(dir, filepath.FromSlash(p.app))
+}
 
 // AppDir is the app's folder for the core at exe: the folder that holds
 // the package's core (core/ on Windows and Linux, Contents/MacOS in the
@@ -257,8 +271,8 @@ func Supported(appDir, dataDir, current string) string {
 
 // HasApp reports whether appDir holds the desktop app.
 func HasApp(appDir string) bool {
-	_, err := os.Stat(filepath.Join(appDir, filepath.FromSlash(thePackage.app)))
-	return err == nil
+	info, err := os.Stat(thePackage.launchPath(appDir))
+	return err == nil && info.Mode().IsRegular()
 }
 
 // New opens the update folder of a copy of the app: it reads what the

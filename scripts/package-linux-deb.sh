@@ -13,7 +13,7 @@ root="$stage/package"
 install -d "$root/DEBIAN" "$root/usr/lib" "$root/usr/bin"
 tar --no-same-owner -xzf "$archive" -C "$root/usr/lib"
 bundle="$root/usr/lib/amir-vpn"
-test -x "$bundle/arman-vpn"
+test -x "$bundle/amir-vpn"
 test -x "$bundle/core/arman-vpn-core"
 test -x "$bundle/core/arman-vpn-tun"
 test ! -e "$bundle/portable"
@@ -21,7 +21,7 @@ test ! -e "$bundle/portable"
 # Pass the real binary path so Flutter can locate its data and libraries.
 cat >"$root/usr/bin/amir-vpn" <<'EOF'
 #!/bin/sh
-exec /usr/lib/amir-vpn/arman-vpn "$@"
+exec /usr/lib/amir-vpn/amir-vpn "$@"
 EOF
 chmod 0755 "$root/usr/bin/amir-vpn"
 install -m 0755 "$(dirname "$0")/install-linux-deb-update.sh" "$bundle/install-update"
@@ -38,7 +38,7 @@ Exec=amir-vpn
 Icon=amir-vpn
 Terminal=false
 Categories=Network;
-StartupWMClass=com.arman.firefoxvpn
+StartupWMClass=com.polvpn.app
 EOF
 
 installed_size="$(du -sk "$root/usr" | cut -f1)"

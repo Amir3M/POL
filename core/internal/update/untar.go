@@ -19,6 +19,7 @@ import (
 var linuxPackage = appPackage{
 	name:        func(v string) string { return "Arman-VPN-" + v + "-Linux-" + runtime.GOARCH + ".tar.gz" },
 	releaseName: linuxReleaseName(),
+	launcher:    "amir-vpn",
 	app:         "arman-vpn",
 	core:        "core/arman-vpn-core",
 	unpack:      untar,

@@ -421,6 +421,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'Mozilla-তে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
 
   @override
+  String get signInDns =>
+      'DNS সাড়া দেয়নি। সেটিংসে সিস্টেম DNS চালু করুন, অথবা সেটিংস রিসেট করুন।';
+
+  @override
   String get coreConnecting => 'কোরের সাথে সংযোগ হচ্ছে…';
 
   @override
@@ -699,6 +703,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noAnswer => 'সাড়া নেই';
+
+  @override
+  String get noLocationAnswered =>
+      'এই ইন্টারনেটে সার্ভারগুলো ব্লক করা। প্রধান পাতায় সংযোগ বোতাম চাপুন; অ্যাপ নিজেই ব্লক এড়ানোর পথ খুঁজে নেবে। তারপর আবার পরীক্ষা করুন।';
 
   @override
   String testedAgo(String ago) {
@@ -1879,4 +1887,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'WARP সংযুক্ত হতে পারেনি। আবার চেষ্টা করুন।';
+
+  @override
+  String get resetSettings => 'সেটিংস রিসেট করুন';
+
+  @override
+  String get resetSettingsText =>
+      'আপনি কি নিশ্চিত যে ডিফল্ট সেটিংসে ফিরে যেতে চান?';
+
+  @override
+  String get reset => 'রিসেট';
+
+  @override
+  String get resetSettingsDone => 'সেটিংস রিসেট হয়েছে';
 }

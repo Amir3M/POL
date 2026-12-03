@@ -33,6 +33,8 @@ var (
 	done    chan struct{}
 	// tunConfigFile is hev-socks5-tunnel's configuration (TunConfig).
 	tunConfigFile string
+	// runDir is the running daemon's data folder.
+	runDir string
 	// stopErr and stoppedAt are why and when the daemon last stopped by
 	// itself (Run returned without Stop).
 	stopErr   error
@@ -114,10 +116,17 @@ func Start(dataDir string, on bool) error {
 	if err := neverSleep(paths.Config); err != nil {
 		return err
 	}
+	checkPidfd()
+	crashes := catchCrashes(paths.Dir)
+	previous := startDiagnostics(paths.Dir, paths.LogDir)
 	d, err := service.NewDaemon(paths, false)
 	if err != nil {
+		stopDiagnostics(paths.Dir)
 		return err
 	}
+	logCrashes(crashes)
+	logDiagnostics(previous)
+	runDir = paths.Dir
 	// Each Android user gets its own listener, protected by its local token.
 	d.UsePrivateDashboard()
 	if !on {
@@ -140,6 +149,7 @@ func Start(dataDir string, on bool) error {
 			}
 			stopErr, stoppedAt = err, time.Now()
 			logx.Error("the core stopped err=%s", logx.Err(err))
+			stopDiagnostics(paths.Dir)
 		}
 		mu.Unlock()
 	}()
@@ -158,7 +168,13 @@ func Stop() {
 	}
 	d.Shutdown()
 	<-finished
+	stopDiagnostics(runDir)
 }
+
+// Note writes what the app saw into the core's log ("android: ..."): the
+// device, the memory warnings Android sends, the VPN service's end, so a log
+// shows what happened around a run that ended.
+func Note(message string) { logx.Info("android: %s", message) }
 
 // SetOn turns the proxy on or off; the daemon and its API keep running.
 func SetOn(on bool) {

@@ -525,6 +525,18 @@ func (s *dashboardServer) handleSettingsPut(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// handleSettingsReset puts the connection's settings back at their
+// defaults (config.ResetConnection) and applies them as a save does.
+func (s *dashboardServer) handleSettingsReset(w http.ResponseWriter, r *http.Request) {
+	change, err := s.d.updateSettings(config.ResetConnection(s.d.config()), nil)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	logx.Info("settings: the connection's settings were reset to their defaults")
+	writeJSON(w, http.StatusOK, map[string]bool{"saved": true, "proxy_restarted": change.restartEngine})
+}
+
 type locationView struct {
 	Code        string `json:"code"`
 	Name        string `json:"name"`
@@ -759,6 +771,19 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 			engine.releaseFunc()()
 		}
 	}
+	// Right after a network change a test fails while the new network's
+	// routes and address come up; the app would show the connection as
+	// broken for the seconds until the next test passed.
+	result = settleTest(result, func() bool {
+		return d.networkSettling() && d.currentEngine() == engine
+	}, func() (proxy.ConnectionTestResult, bool) {
+		again := engine.reserve()
+		if again == nil {
+			return proxy.ConnectionTestResult{}, false
+		}
+		defer engine.releaseFunc()()
+		return proxy.RunConnectionTest(again, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout), true
+	})
 	if !result.OK {
 		result.ErrorCode = checkedFailure(result.ErrorCode)
 	}
@@ -789,6 +814,40 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 	if selected, _ := engine.selection(); selected.CountryCode != "" && exit.CountryCode != "" && !strings.EqualFold(selected.CountryCode, exit.CountryCode) && !selected.IsRecommended() {
 		code := selected.CountryCode
 		logx.Warn("public IP country differs from the selected location configured_country_code=%s public_ip_country_code=%s", code, exit.CountryCode)
+	}
+	return result
+}
+
+// networkSettle is how long after a network change a failed connection
+// test is put down to the network settling and run again
+// (testSettleRetry apart): measured on phones, a test right after a
+// change of Wi-Fi or mobile data failed and the next, 5 to 10 s later,
+// passed.
+var (
+	networkSettle   = 20 * time.Second
+	testSettleRetry = 3 * time.Second
+)
+
+// networkSettling reports whether the network changed within networkSettle.
+func (d *Daemon) networkSettling() bool {
+	d.mu.Lock()
+	changed := d.networkChangedAt
+	d.mu.Unlock()
+	return !changed.IsZero() && time.Since(changed) < networkSettle
+}
+
+// settleTest runs a failed test again (again) while settling says the
+// network is still settling, and returns the last result: a pass, or the
+// failure that remained once it settled. again's false gives up.
+func settleTest(result proxy.ConnectionTestResult, settling func() bool, again func() (proxy.ConnectionTestResult, bool)) proxy.ConnectionTestResult {
+	for !result.OK && settling() {
+		logx.Debug("connection test failed while the network settles after a change; testing again in %s err=%s", testSettleRetry, result.Error)
+		time.Sleep(testSettleRetry)
+		next, ok := again()
+		if !ok {
+			break
+		}
+		result = next
 	}
 	return result
 }

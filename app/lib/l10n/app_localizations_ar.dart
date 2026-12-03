@@ -424,6 +424,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الوصول إلى Mozilla. تحقق من الإنترنت وأعد المحاولة.';
 
   @override
+  String get signInDns =>
+      'لم يستجب DNS. شغّل DNS النظام في الإعدادات، أو أعد ضبط الإعدادات.';
+
+  @override
   String get coreConnecting => 'جارٍ الاتصال بالنواة…';
 
   @override
@@ -700,6 +704,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noAnswer => 'لا استجابة';
+
+  @override
+  String get noLocationAnswered =>
+      'الخوادم محجوبة على هذا الإنترنت. اضغط زر الاتصال في الصفحة الرئيسية؛ سيجد التطبيق بنفسه طريقًا لتجاوز الحجب. ثم أعد الاختبار.';
 
   @override
   String testedAgo(String ago) {
@@ -1891,4 +1899,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failWarpGaveUp => 'تعذّر اتصال WARP. حاول مرة أخرى.';
+
+  @override
+  String get resetSettings => 'إعادة ضبط الإعدادات';
+
+  @override
+  String get resetSettingsText =>
+      'هل أنت متأكد أنك تريد العودة إلى الإعدادات الافتراضية؟';
+
+  @override
+  String get reset => 'إعادة ضبط';
+
+  @override
+  String get resetSettingsDone => 'أُعيد ضبط الإعدادات';
 }
