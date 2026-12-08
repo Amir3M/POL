@@ -1,6 +1,5 @@
-# A release tag v<version> (the version in app/pubspec.yaml, the same tag
-# .github/workflows/build.yml publishes as a GitHub release) builds the
-# headless core image and publishes it to GHCR. Image tags:
+# A manual run against a release tag v<version> (the version in app/pubspec.yaml)
+# builds the headless core image and publishes it to GHCR. Image tags:
 #   <version>  v<version>  <major>.<minor>  <major>  latest
 # "Run workflow" builds without pushing unless Push is checked, and then
 # the tags are <version>-edge and edge, not latest.
@@ -10,8 +9,6 @@
 name: Docker
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       push:
