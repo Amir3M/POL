@@ -1,7 +1,6 @@
 name: AMiR VPN releases
 on:
-  push:
-    branches: [codex/pol-arman-visual-fork]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -237,11 +236,13 @@ jobs:
           name: android-home-smoke
           path: android-smoke/
           if-no-files-found: ignore
+          retention-days: 1
       - uses: actions/upload-artifact@v7
         with:
           name: amir-vpn-android
           path: out/
           if-no-files-found: error
+          retention-days: 1
   windows:
     needs: plan
     if: needs.plan.outputs.build == 'true' && needs.plan.outputs.android_only != 'true'
@@ -340,6 +341,7 @@ jobs:
           name: amir-vpn-windows
           path: out/
           if-no-files-found: error
+          retention-days: 1
   linux:
     needs: plan
     if: needs.plan.outputs.android_only != 'true' && (needs.plan.outputs.build == 'true' || needs.plan.outputs.deb_backfill == 'true')
@@ -468,11 +470,13 @@ jobs:
           name: linux-window-smoke
           path: linux-smoke/
           if-no-files-found: ignore
+          retention-days: 1
       - uses: actions/upload-artifact@v7
         with:
           name: amir-vpn-linux
           path: out/amir-vpn-linux-x64.*
           if-no-files-found: error
+          retention-days: 1
   publish:
     needs: [plan, android, windows, linux]
     if: needs.plan.outputs.android_only != 'true'
